@@ -1,0 +1,32 @@
+.search {
+  min-width: 0;
+}
+
+.glyph {
+  flex: none;
+  color: var(--muted);
+}
+
+/* a 44 px target inside the line; the cross itself stays small */
+.clear {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-right: -10px;
+  color: var(--muted);
+  border-radius: var(--r-sm);
+  transition: color var(--t-fast) var(--ease);
+  touch-action: manipulation;
+}
+
+.clear:active {
+  color: var(--text);
+}
+
+@media (hover: hover) {
+  .clear:hover {
+    color: var(--text);
+  }
+}

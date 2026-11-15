@@ -1,0 +1,1025 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Модальні дієслова</title>
+<style>
+:root {
+  color-scheme: light dark;
+  --bg: #f6f5f2;
+  --panel: #ffffff;
+  --fg: #1e1e20;
+  --muted: #62626b;
+  --line: #d9d7d0;
+  --accent: #2d5b86;
+  --accent-fg: #ffffff;
+  --ok-bg: #dcf1e0;
+  --ok-fg: #1b6631;
+  --bad-bg: #f9dcdc;
+  --bad-fg: #9c1c1c;
+  --chip: #ecebe6;
+  --input: #ffffff;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #17181b;
+    --panel: #212328;
+    --fg: #e8e8ea;
+    --muted: #9a9ba3;
+    --line: #3a3c43;
+    --accent: #7aa7d6;
+    --accent-fg: #101418;
+    --ok-bg: #1d3d28;
+    --ok-fg: #a6e3b7;
+    --bad-bg: #4a2323;
+    --bad-fg: #ffb3b3;
+    --chip: #2b2d33;
+    --input: #17181b;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #17181b;
+  --panel: #212328;
+  --fg: #e8e8ea;
+  --muted: #9a9ba3;
+  --line: #3a3c43;
+  --accent: #7aa7d6;
+  --accent-fg: #101418;
+  --ok-bg: #1d3d28;
+  --ok-fg: #a6e3b7;
+  --bad-bg: #4a2323;
+  --bad-fg: #ffb3b3;
+  --chip: #2b2d33;
+  --input: #17181b;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html, body { max-width: 100%; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  overflow-x: hidden;
+}
+.wrap { max-width: 980px; margin: 0 auto; padding: 16px; }
+h1 { font-size: 1.4rem; margin: 4px 0 12px; }
+button {
+  font: inherit;
+  font-size: 15px;
+  min-height: 40px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  color: var(--fg);
+  cursor: pointer;
+}
+button.primary { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+button:disabled { opacity: .5; cursor: default; }
+
+.tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
+.tabs button { flex: 1 1 auto; }
+.tabs button[aria-selected="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+
+.verbs {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 10px 12px;
+  margin: 0 0 14px;
+  background: var(--panel);
+  min-width: 0;
+}
+.verbs legend { padding: 0 4px; color: var(--muted); font-size: 14px; }
+.verbs label { display: inline-flex; align-items: center; gap: 6px; margin: 4px 14px 4px 0; }
+.verbs small { color: var(--muted); }
+
+input.ans {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  font-size: 16px;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--input);
+  color: var(--fg);
+}
+input.ans:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+input.ans.bad { border-color: var(--bad-fg); }
+
+.bar-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 10px; }
+.score { font-weight: 600; margin-left: auto; }
+
+.table-wrap {
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--panel);
+}
+table { border-collapse: separate; border-spacing: 0; width: max-content; }
+th, td { text-align: left; vertical-align: top; }
+thead th { padding: 8px 6px; border-bottom: 1px solid var(--line); position: sticky; top: 0; background: var(--panel); }
+th.vh .vi { font-weight: 600; }
+th.vh .vu { font-size: 12px; color: var(--muted); font-weight: normal; white-space: normal; width: 110px; }
+th.ph {
+  position: sticky; left: 0; z-index: 1;
+  background: var(--panel);
+  padding: 8px 10px;
+  font-weight: 600;
+  font-size: 14px;
+  white-space: nowrap;
+  border-right: 1px solid var(--line);
+}
+td.cell {
+  width: 124px;
+  min-width: 124px;
+  padding: 6px;
+  border-top: 1px solid var(--line);
+  border-left: 1px solid var(--line);
+  transition: background .2s;
+}
+td.cell.ok { background: var(--ok-bg); }
+td.cell.bad { background: var(--bad-bg); }
+td.cell.ok input.ans { border-color: var(--ok-fg); }
+td.cell.bad input.ans { border-color: var(--bad-fg); }
+.fix { font-size: 14px; color: var(--bad-fg); margin-top: 4px; word-break: break-word; }
+
+.chars { display: flex; gap: 6px; margin-top: 10px; flex-wrap: wrap; }
+.chr { min-height: 34px; min-width: 42px; font-size: 16px; padding: 4px 10px; }
+
+.card {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 18px;
+  max-width: 600px;
+  margin: 0 auto;
+}
+.card.flash { animation: flashok .6s ease; }
+@keyframes flashok { from { background: var(--ok-bg); } to { background: var(--panel); } }
+.progress { font-size: 14px; color: var(--muted); margin-bottom: 8px; }
+.bar { height: 6px; background: var(--chip); border-radius: 3px; overflow: hidden; margin-bottom: 16px; }
+.bar span { display: block; height: 100%; background: var(--accent); transition: width .3s; }
+.prompt { font-size: 1.5rem; font-weight: 600; margin-bottom: 4px; word-break: break-word; }
+.prompt.sent { font-size: 1.2rem; font-weight: 500; line-height: 1.5; }
+.sub { color: var(--muted); margin-bottom: 14px; }
+.ansrow { display: flex; gap: 8px; align-items: stretch; }
+.ansrow input.ans { flex: 1 1 auto; }
+.feedback p { margin: 8px 0 0; }
+.feedback .ok { color: var(--ok-fg); font-weight: 600; }
+.feedback .note, .note { color: var(--muted); font-size: 14px; }
+.feedback .fix { font-size: 16px; font-weight: 600; }
+
+.summary h2 { margin: 0 0 8px; font-size: 1.2rem; }
+.summary p { margin: 6px 0; }
+.missed { padding-left: 22px; margin: 8px 0; }
+.btnrow { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
+
+.weak {
+  margin-top: 22px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 10px 14px;
+  background: var(--panel);
+}
+.weak summary { cursor: pointer; font-weight: 600; }
+.weak ol { padding-left: 22px; }
+
+/* ---- phone-first tuning ---- */
+* { -webkit-tap-highlight-color: transparent; }
+button, input, summary, label { touch-action: manipulation; }
+.wrap { padding: 0 16px; padding-block: 12px 32px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+h1 { font-size: 1.15rem; margin: 0 0 10px; }
+.tabs {
+  position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5;
+  flex-wrap: nowrap; gap: 0; padding: 3px; margin: 0 0 10px;
+  background: var(--chip); border-radius: 12px;
+}
+.tabs button { flex: 1 1 0; min-height: 44px; border: 0; border-radius: 9px; background: transparent; font-weight: 600; }
+.verbpick { margin: 0 0 12px; }
+.verbpick > summary {
+  list-style: none; cursor: pointer; min-height: 44px; display: flex; align-items: center;
+  padding: 0 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel);
+  color: var(--muted); font-size: 15px;
+}
+.verbpick > summary::-webkit-details-marker { display: none; }
+.verbpick > summary::after { content: "▾"; margin-left: auto; }
+.verbpick[open] > summary::after { content: "▴"; }
+.verbpick .verbs { margin: 8px 0 0; }
+.verbs label { min-height: 40px; }
+.verbs input[type=checkbox] { width: 20px; height: 20px; }
+input.ans { font-size: 20px; min-height: 52px; padding: 10px 12px; border-radius: 10px; }
+.ansrow button { min-height: 52px; padding: 0 16px; }
+.chars { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 12px; }
+.chr { min-height: 48px; font-size: 20px; }
+.card { padding: 16px; }
+.prompt.sent { font-size: 1.35rem; line-height: 1.45; }
+.btnrow button { flex: 1 1 140px; min-height: 48px; }
+@media (max-width: 520px) {
+  .verbs small { display: none; }
+  .verbs label { margin-right: 10px; }
+  .card { border-radius: 12px; }
+  td.cell { width: 96px; min-width: 96px; }
+  td.cell input.ans { font-size: 17px; min-height: 44px; padding: 6px 8px; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Модальні дієслова</h1>
+
+  <nav class="tabs" role="tablist">
+    <button type="button" role="tab" data-tab="sentences" aria-selected="false">Речення</button>
+    <button type="button" role="tab" data-tab="table" aria-selected="false">Таблиця</button>
+    <button type="button" role="tab" data-tab="cards" aria-selected="false">Картки</button>
+  </nav>
+
+  <details class="verbpick" id="verbpick">
+    <summary>Дієслова: <span id="verbcount"></span></summary>
+    <fieldset class="verbs" id="verbs"><legend class="sr">Дієслова</legend></fieldset>
+  </details>
+
+  <section id="sec-table" hidden>
+    <div class="bar-actions">
+      <button type="button" class="primary" id="btn-check">Перевірити</button>
+      <button type="button" id="btn-clear">Очистити</button>
+      <span class="score" id="score" aria-live="polite"></span>
+    </div>
+    <div class="table-wrap"><table id="tbl"></table></div>
+    <div id="charbar-table"></div>
+  </section>
+
+  <section id="sec-cards" hidden><div id="box-cards"></div></section>
+  <section id="sec-sentences" hidden><div id="box-sentences"></div></section>
+
+  <details class="weak">
+    <summary>Слабкі місця</summary>
+    <div id="weak-body"></div>
+    <p><button type="button" id="reset">Скинути статистику</button></p>
+  </details>
+</div>
+
+<script>
+const DATA = {
+  pronouns: ["ich", "du", "er / sie / es", "wir", "ihr", "sie (вони)", "Sie (Ви)"],
+  verbs: [
+    { inf: "können", uk: "могти, вміти", forms: ["kann", "kannst", "kann", "können", "könnt", "können", "können"] },
+    { inf: "wollen", uk: "хотіти", forms: ["will", "willst", "will", "wollen", "wollt", "wollen", "wollen"] },
+    { inf: "müssen", uk: "мусити", forms: ["muss", "musst", "muss", "müssen", "müsst", "müssen", "müssen"] },
+    { inf: "sollen", uk: "бути повинним (за чиєюсь вказівкою)", forms: ["soll", "sollst", "soll", "sollen", "sollt", "sollen", "sollen"] },
+    { inf: "dürfen", uk: "мати дозвіл", forms: ["darf", "darfst", "darf", "dürfen", "dürft", "dürfen", "dürfen"] },
+    { inf: "mögen", uk: "любити, подобатися", forms: ["mag", "magst", "mag", "mögen", "mögt", "mögen", "mögen"] },
+    { inf: "möchten", uk: "хотів би", forms: ["möchte", "möchtest", "möchte", "möchten", "möchtet", "möchten", "möchten"] }
+  ],
+  sentences: [
+    {"text":"Ich ___ (können) sehr gut schwimmen.","verb":"können","pronounIndex":0,"uk":"Я дуже добре вмію плавати."},
+    {"text":"Ich ___ (können) heute nicht kommen.","verb":"können","pronounIndex":0,"uk":"Я сьогодні не можу прийти."},
+    {"text":"Ich ___ (können) ein bisschen Deutsch sprechen.","verb":"können","pronounIndex":0,"uk":"Я трохи вмію говорити німецькою."},
+    {"text":"Ich ___ (können) dir morgen helfen.","verb":"können","pronounIndex":0,"uk":"Я можу допомогти тобі завтра."},
+    {"text":"Du ___ (können) sehr gut kochen.","verb":"können","pronounIndex":1,"uk":"Ти дуже добре вмієш готувати."},
+    {"text":"Du ___ (können) heute Abend kommen.","verb":"können","pronounIndex":1,"uk":"Ти можеш прийти сьогодні ввечері."},
+    {"text":"Du ___ (können) das Fenster öffnen.","verb":"können","pronounIndex":1,"uk":"Ти можеш відчинити вікно."},
+    {"text":"Du ___ (können) gut Fahrrad fahren.","verb":"können","pronounIndex":1,"uk":"Ти вмієш добре їздити на велосипеді."},
+    {"text":"Er ___ (können) sehr schnell laufen.","verb":"können","pronounIndex":2,"uk":"Він дуже швидко вміє бігати."},
+    {"text":"Sie ___ (können) gut Klavier spielen.","verb":"können","pronounIndex":2,"uk":"Вона добре вміє грати на піаніно.","hint":"sie — вона"},
+    {"text":"Es ___ (können) bald schneien.","verb":"können","pronounIndex":2,"uk":"Незабаром може піти сніг."},
+    {"text":"Er ___ (können) heute nicht arbeiten.","verb":"können","pronounIndex":2,"uk":"Він сьогодні не може працювати."},
+    {"text":"Wir ___ (können) morgen ins Kino gehen.","verb":"können","pronounIndex":3,"uk":"Ми можемо завтра піти в кіно."},
+    {"text":"Wir ___ (können) gut Deutsch verstehen.","verb":"können","pronounIndex":3,"uk":"Ми добре розуміємо німецьку."},
+    {"text":"Wir ___ (können) heute das Haus putzen.","verb":"können","pronounIndex":3,"uk":"Ми можемо сьогодні прибрати в домі."},
+    {"text":"Wir ___ (können) zusammen Pizza essen.","verb":"können","pronounIndex":3,"uk":"Ми можемо разом з'їсти піцу."},
+    {"text":"Ihr ___ (können) sehr laut singen.","verb":"können","pronounIndex":4,"uk":"Ви дуже голосно вмієте співати."},
+    {"text":"Ihr ___ (können) heute früh kommen.","verb":"können","pronounIndex":4,"uk":"Ви можете прийти сьогодні рано."},
+    {"text":"Ihr ___ (können) das Buch lesen.","verb":"können","pronounIndex":4,"uk":"Ви можете прочитати книгу."},
+    {"text":"Ihr ___ (können) den Park besuchen.","verb":"können","pronounIndex":4,"uk":"Ви можете відвідати парк."},
+    {"text":"Sie ___ (können) gut tanzen.","verb":"können","pronounIndex":5,"uk":"Вони добре вміють танцювати.","hint":"sie — вони"},
+    {"text":"Sie ___ (können) morgen nicht kommen.","verb":"können","pronounIndex":5,"uk":"Вони завтра не можуть прийти.","hint":"sie — вони"},
+    {"text":"Sie ___ (können) schnell Fahrrad fahren.","verb":"können","pronounIndex":5,"uk":"Вони швидко вміють їздити на велосипеді.","hint":"sie — вони"},
+    {"text":"Sie ___ (können) den Film verstehen.","verb":"können","pronounIndex":5,"uk":"Вони можуть зрозуміти фільм.","hint":"sie — вони"},
+    {"text":"Sie ___ (können) hier parken.","verb":"können","pronounIndex":6,"uk":"Ви можете тут паркуватися.","hint":"Sie — Ви"},
+    {"text":"Sie ___ (können) mir bitte helfen.","verb":"können","pronounIndex":6,"uk":"Ви можете мені допомогти, будь ласка.","hint":"Sie — Ви"},
+    {"text":"Sie ___ (können) heute Abend anrufen.","verb":"können","pronounIndex":6,"uk":"Ви можете зателефонувати сьогодні ввечері.","hint":"Sie — Ви"},
+    {"text":"Sie ___ (können) gut Englisch sprechen.","verb":"können","pronounIndex":6,"uk":"Ви добре вмієте говорити англійською.","hint":"Sie — Ви"},
+    {"text":"Ich ___ (wollen) heute Pizza essen.","verb":"wollen","pronounIndex":0,"uk":"Я хочу сьогодні з'їсти піцу."},
+    {"text":"Ich ___ (wollen) jetzt nach Hause gehen.","verb":"wollen","pronounIndex":0,"uk":"Я хочу зараз піти додому."},
+    {"text":"Ich ___ (wollen) einen Kaffee trinken.","verb":"wollen","pronounIndex":0,"uk":"Я хочу випити кави."},
+    {"text":"Ich ___ (wollen) Deutsch lernen.","verb":"wollen","pronounIndex":0,"uk":"Я хочу вивчати німецьку."},
+    {"text":"Du ___ (wollen) mit mir ins Kino gehen.","verb":"wollen","pronounIndex":1,"uk":"Ти хочеш піти зі мною в кіно."},
+    {"text":"Du ___ (wollen) heute Abend kochen.","verb":"wollen","pronounIndex":1,"uk":"Ти хочеш сьогодні ввечері приготувати їжу."},
+    {"text":"Du ___ (wollen) ein Eis essen.","verb":"wollen","pronounIndex":1,"uk":"Ти хочеш з'їсти морозиво."},
+    {"text":"Du ___ (wollen) am Samstag Fußball spielen.","verb":"wollen","pronounIndex":1,"uk":"Ти хочеш грати в футбол у суботу."},
+    {"text":"Er ___ (wollen) heute früh aufstehen.","verb":"wollen","pronounIndex":2,"uk":"Він хоче сьогодні рано встати."},
+    {"text":"Sie ___ (wollen) mit dem Zug reisen.","verb":"wollen","pronounIndex":2,"uk":"Вона хоче подорожувати потягом.","hint":"sie — вона"},
+    {"text":"Es ___ (wollen) jetzt Milch trinken.","verb":"wollen","pronounIndex":2,"uk":"Немовля хоче зараз випити молока."},
+    {"text":"Er ___ (wollen) ein neues Auto kaufen.","verb":"wollen","pronounIndex":2,"uk":"Він хоче купити нову машину."},
+    {"text":"Wir ___ (wollen) am Wochenende wandern.","verb":"wollen","pronounIndex":3,"uk":"Ми хочемо на вихідних піти в похід."},
+    {"text":"Wir ___ (wollen) heute zusammen kochen.","verb":"wollen","pronounIndex":3,"uk":"Ми хочемо сьогодні разом приготувати обід."},
+    {"text":"Wir ___ (wollen) ein großes Haus bauen.","verb":"wollen","pronounIndex":3,"uk":"Ми хочемо побудувати великий будинок."},
+    {"text":"Wir ___ (wollen) bald nach Hause fahren.","verb":"wollen","pronounIndex":3,"uk":"Ми хочемо незабаром поїхати додому."},
+    {"text":"Ihr ___ (wollen) heute Abend Musik hören.","verb":"wollen","pronounIndex":4,"uk":"Ви хочете сьогодні ввечері послухати музику."},
+    {"text":"Ihr ___ (wollen) im Park spielen.","verb":"wollen","pronounIndex":4,"uk":"Ви хочете пограти в парку."},
+    {"text":"Ihr ___ (wollen) einen Film sehen.","verb":"wollen","pronounIndex":4,"uk":"Ви хочете подивитися фільм."},
+    {"text":"Ihr ___ (wollen) zusammen frühstücken.","verb":"wollen","pronounIndex":4,"uk":"Ви хочете поснідати разом."},
+    {"text":"Sie ___ (wollen) heute Fußball spielen.","verb":"wollen","pronounIndex":5,"uk":"Вони хочуть сьогодні грати у футбол.","hint":"sie — вони"},
+    {"text":"Sie ___ (wollen) einen Hund kaufen.","verb":"wollen","pronounIndex":5,"uk":"Вони хочуть купити собаку.","hint":"sie — вони"},
+    {"text":"Sie ___ (wollen) nach Italien reisen.","verb":"wollen","pronounIndex":5,"uk":"Вони хочуть поїхати до Італії.","hint":"sie — вони"},
+    {"text":"Sie ___ (wollen) zusammen Deutsch lernen.","verb":"wollen","pronounIndex":5,"uk":"Вони хочуть разом вивчати німецьку.","hint":"sie — вони"},
+    {"text":"Sie ___ (wollen) einen Termin machen.","verb":"wollen","pronounIndex":6,"uk":"Ви хочете записатися на прийом.","hint":"Sie — Ви"},
+    {"text":"Sie ___ (wollen) ein Zimmer buchen.","verb":"wollen","pronounIndex":6,"uk":"Ви хочете забронювати номер.","hint":"Sie — Ви"},
+    {"text":"Sie ___ (wollen) mit uns sprechen.","verb":"wollen","pronounIndex":6,"uk":"Ви хочете поговорити з нами.","hint":"Sie — Ви"},
+    {"text":"Sie ___ (wollen) noch einen Kaffee trinken.","verb":"wollen","pronounIndex":6,"uk":"Ви хочете ще випити кави.","hint":"Sie — Ви"},
+    {"text":"Ich ___ (müssen) heute einkaufen gehen.","verb":"müssen","pronounIndex":0,"uk":"Я мушу сьогодні йти за покупками."},
+    {"text":"Ich ___ (müssen) jetzt Hausaufgaben machen.","verb":"müssen","pronounIndex":0,"uk":"Я мушу зараз робити домашнє завдання."},
+    {"text":"Ich ___ (müssen) viel Wasser trinken.","verb":"müssen","pronounIndex":0,"uk":"Я мушу багато пити води."},
+    {"text":"Ich ___ (müssen) den Brief schreiben.","verb":"müssen","pronounIndex":0,"uk":"Я мушу написати лист."},
+    {"text":"Du ___ (müssen) jetzt nach Hause gehen.","verb":"müssen","pronounIndex":1,"uk":"Ти мусиш зараз іти додому."},
+    {"text":"Du ___ (müssen) deine Hände waschen.","verb":"müssen","pronounIndex":1,"uk":"Ти мусиш помити руки."},
+    {"text":"Du ___ (müssen) heute deine Mutter anrufen.","verb":"müssen","pronounIndex":1,"uk":"Ти мусиш сьогодні зателефонувати мамі."},
+    {"text":"Du ___ (müssen) bitte leiser sprechen.","verb":"müssen","pronounIndex":1,"uk":"Ти мусиш говорити тихіше."},
+    {"text":"Er ___ (müssen) viel arbeiten.","verb":"müssen","pronounIndex":2,"uk":"Він мусить багато працювати."},
+    {"text":"Sie ___ (müssen) jetzt den Bus nehmen.","verb":"müssen","pronounIndex":2,"uk":"Вона мусить зараз сісти на автобус.","hint":"sie — вона"},
+    {"text":"Es ___ (müssen) jetzt schlafen.","verb":"müssen","pronounIndex":2,"uk":"Воно мусить зараз спати."},
+    {"text":"Er ___ (müssen) heute das Essen kochen.","verb":"müssen","pronounIndex":2,"uk":"Він мусить сьогодні приготувати їжу."},
+    {"text":"Wir ___ (müssen) heute früh gehen.","verb":"müssen","pronounIndex":3,"uk":"Ми мусимо сьогодні рано піти."},
+    {"text":"Wir ___ (müssen) den Müll rausbringen.","verb":"müssen","pronounIndex":3,"uk":"Ми мусимо винести сміття."},
+    {"text":"Wir ___ (müssen) unser Zimmer aufräumen.","verb":"müssen","pronounIndex":3,"uk":"Ми мусимо прибрати нашу кімнату."},
+    {"text":"Wir ___ (müssen) am Montag Deutsch lernen.","verb":"müssen","pronounIndex":3,"uk":"Ми мусимо в понеділок вчити німецьку."},
+    {"text":"Ihr ___ (müssen) leise sein.","verb":"müssen","pronounIndex":4,"uk":"Ви мусите бути тихими."},
+    {"text":"Ihr ___ (müssen) eure Schuhe anziehen.","verb":"müssen","pronounIndex":4,"uk":"Ви мусите взути свої черевики."},
+    {"text":"Ihr ___ (müssen) heute Abend zu Hause bleiben.","verb":"müssen","pronounIndex":4,"uk":"Ви мусите сьогодні ввечері залишитися вдома."},
+    {"text":"Ihr ___ (müssen) euer Essen aufessen.","verb":"müssen","pronounIndex":4,"uk":"Ви мусите доїсти свою їжу."},
+    {"text":"Sie ___ (müssen) das Auto waschen.","verb":"müssen","pronounIndex":5,"uk":"Вони мусять помити машину.","hint":"sie — вони"},
+    {"text":"Sie ___ (müssen) den Tisch decken.","verb":"müssen","pronounIndex":5,"uk":"Вони мусять накрити на стіл.","hint":"sie — вони"},
+    {"text":"Sie ___ (müssen) am Bahnhof warten.","verb":"müssen","pronounIndex":5,"uk":"Вони мусять чекати на вокзалі.","hint":"sie — вони"},
+    {"text":"Sie ___ (müssen) ihre Koffer packen.","verb":"müssen","pronounIndex":5,"uk":"Вони мусять спакувати свої валізи.","hint":"sie — вони"},
+    {"text":"Sie ___ (müssen) hier unterschreiben.","verb":"müssen","pronounIndex":6,"uk":"Ви мусите тут підписати.","hint":"Sie — Ви"},
+    {"text":"Sie ___ (müssen) Ihren Namen sagen.","verb":"müssen","pronounIndex":6,"uk":"Ви мусите назвати своє ім'я.","hint":"Sie — Ви"},
+    {"text":"Sie ___ (müssen) eine Fahrkarte kaufen.","verb":"müssen","pronounIndex":6,"uk":"Ви мусите купити квиток.","hint":"Sie — Ви"},
+    {"text":"Sie ___ (müssen) morgen zum Arzt gehen.","verb":"müssen","pronounIndex":6,"uk":"Ви мусите завтра піти до лікаря.","hint":"Sie — Ви"},
+    {"text":"Ich ___ (sollen) mehr Wasser trinken.","verb":"sollen","pronounIndex":0,"uk":"Мені слід пити більше води."},
+    {"text":"Ich ___ (sollen) heute früh schlafen gehen.","verb":"sollen","pronounIndex":0,"uk":"Мені сьогодні слід рано лягти спати."},
+    {"text":"Ich ___ (sollen) jetzt meine Hausaufgaben machen.","verb":"sollen","pronounIndex":0,"uk":"Мені зараз слід зробити домашнє завдання."},
+    {"text":"Ich ___ (sollen) viel Obst essen.","verb":"sollen","pronounIndex":0,"uk":"Мені слід їсти багато фруктів."},
+    {"text":"Du ___ (sollen) zum Arzt gehen.","verb":"sollen","pronounIndex":1,"uk":"Тобі слід піти до лікаря."},
+    {"text":"Du ___ (sollen) das Fenster schließen.","verb":"sollen","pronounIndex":1,"uk":"Тобі слід зачинити вікно."},
+    {"text":"Du ___ (sollen) nicht so viel Zucker essen.","verb":"sollen","pronounIndex":1,"uk":"Тобі не слід їсти так багато цукру."},
+    {"text":"Du ___ (sollen) jeden Tag Deutsch lernen.","verb":"sollen","pronounIndex":1,"uk":"Тобі слід щодня вчити німецьку."},
+    {"text":"Er ___ (sollen) seine Medizin nehmen.","verb":"sollen","pronounIndex":2,"uk":"Йому слід приймати ліки."},
+    {"text":"Sie ___ (sollen) pünktlich kommen.","verb":"sollen","pronounIndex":2,"uk":"Вона повинна прийти вчасно.","hint":"sie — вона"},
+    {"text":"Es ___ (sollen) hier nicht laut sein.","verb":"sollen","pronounIndex":2,"uk":"Тут не повинно бути гучно."},
+    {"text":"Er ___ (sollen) später anrufen.","verb":"sollen","pronounIndex":2,"uk":"Йому слід зателефонувати пізніше."},
+    {"text":"Wir ___ (sollen) leise sprechen.","verb":"sollen","pronounIndex":3,"uk":"Нам слід говорити тихо."},
+    {"text":"Wir ___ (sollen) den Müll rausbringen.","verb":"sollen","pronounIndex":3,"uk":"Нам слід винести сміття."},
+    {"text":"Wir ___ (sollen) heute früh kommen.","verb":"sollen","pronounIndex":3,"uk":"Нам слід прийти сьогодні рано."},
+    {"text":"Wir ___ (sollen) mehr Gemüse essen.","verb":"sollen","pronounIndex":3,"uk":"Нам слід їсти більше овочів."},
+    {"text":"Ihr ___ (sollen) euer Zimmer aufräumen.","verb":"sollen","pronounIndex":4,"uk":"Вам слід прибрати свою кімнату."},
+    {"text":"Ihr ___ (sollen) ruhig sein.","verb":"sollen","pronounIndex":4,"uk":"Вам слід бути тихіше."},
+    {"text":"Ihr ___ (sollen) eure Schuhe ausziehen.","verb":"sollen","pronounIndex":4,"uk":"Вам слід зняти взуття."},
+    {"text":"Ihr ___ (sollen) heute früh ins Bett gehen.","verb":"sollen","pronounIndex":4,"uk":"Вам слід сьогодні рано лягти спати."},
+    {"text":"Sie ___ (sollen) die Regeln lesen.","verb":"sollen","pronounIndex":5,"uk":"Вони мають прочитати правила.","hint":"sie — вони"},
+    {"text":"Sie ___ (sollen) im Park spielen.","verb":"sollen","pronounIndex":5,"uk":"Вони мають грати в парку.","hint":"sie — вони"},
+    {"text":"Sie ___ (sollen) die Tiere gut füttern.","verb":"sollen","pronounIndex":5,"uk":"Вони мають добре годувати тварин.","hint":"sie — вони"},
+    {"text":"Sie ___ (sollen) die Hände waschen.","verb":"sollen","pronounIndex":5,"uk":"Вони мають помити руки.","hint":"sie — вони"},
+    {"text":"Sie ___ (sollen) hier warten.","verb":"sollen","pronounIndex":6,"uk":"Ви маєте почекати тут.","hint":"Sie — Ви"},
+    {"text":"Sie ___ (sollen) Ihre Tasche hier lassen.","verb":"sollen","pronounIndex":6,"uk":"Ви маєте залишити свою сумку тут.","hint":"Sie — Ви"},
+    {"text":"Sie ___ (sollen) den Termin morgen bestätigen.","verb":"sollen","pronounIndex":6,"uk":"Ви маєте підтвердити зустріч завтра.","hint":"Sie — Ви"},
+    {"text":"Sie ___ (sollen) den Pass zeigen.","verb":"sollen","pronounIndex":6,"uk":"Ви маєте показати паспорт.","hint":"Sie — Ви"},
+    {"text":"Ich ___ (dürfen) heute Musik hören.","verb":"dürfen","pronounIndex":0,"uk":"Мені можна сьогодні слухати музику."},
+    {"text":"Ich ___ (dürfen) hier nicht rauchen.","verb":"dürfen","pronounIndex":0,"uk":"Мені тут не можна палити."},
+    {"text":"Ich ___ (dürfen) jetzt Kaffee trinken.","verb":"dürfen","pronounIndex":0,"uk":"Мені можна зараз пити каву."},
+    {"text":"Ich ___ (dürfen) nicht in die Küche gehen.","verb":"dürfen","pronounIndex":0,"uk":"Мені не можна йти на кухню."},
+    {"text":"Du ___ (dürfen) mein Handy nehmen.","verb":"dürfen","pronounIndex":1,"uk":"Тобі можна взяти мій телефон."},
+    {"text":"Du ___ (dürfen) hier nicht parken.","verb":"dürfen","pronounIndex":1,"uk":"Тобі тут не можна паркуватися."},
+    {"text":"Du ___ (dürfen) heute ins Kino gehen.","verb":"dürfen","pronounIndex":1,"uk":"Тобі можна сьогодні піти в кіно."},
+    {"text":"Du ___ (dürfen) keine Schokolade essen.","verb":"dürfen","pronounIndex":1,"uk":"Тобі не можна їсти шоколад."},
+    {"text":"Er ___ (dürfen) im Garten spielen.","verb":"dürfen","pronounIndex":2,"uk":"Йому можна грати в саду."},
+    {"text":"Sie ___ (dürfen) im Park laufen.","verb":"dürfen","pronounIndex":2,"uk":"Їй можна бігати в парку.","hint":"sie — вона"},
+    {"text":"Es ___ (dürfen) draußen spielen.","verb":"dürfen","pronounIndex":2,"uk":"Йому (дитяті) можна гратися надворі."},
+    {"text":"Er ___ (dürfen) heute Fußball spielen.","verb":"dürfen","pronounIndex":2,"uk":"Йому можна сьогодні грати у футбол."},
+    {"text":"Wir ___ (dürfen) hier Fotos machen.","verb":"dürfen","pronounIndex":3,"uk":"Нам тут можна фотографувати."},
+    {"text":"Wir ___ (dürfen) heute früh gehen.","verb":"dürfen","pronounIndex":3,"uk":"Нам можна сьогодні піти раніше."},
+    {"text":"Wir ___ (dürfen) nicht laut singen.","verb":"dürfen","pronounIndex":3,"uk":"Нам не можна голосно співати."},
+    {"text":"Wir ___ (dürfen) am Abend Pizza essen.","verb":"dürfen","pronounIndex":3,"uk":"Нам можна ввечері їсти піцу."},
+    {"text":"Ihr ___ (dürfen) jetzt nach Hause gehen.","verb":"dürfen","pronounIndex":4,"uk":"Вам можна зараз піти додому."},
+    {"text":"Ihr ___ (dürfen) im Zimmer nicht spielen.","verb":"dürfen","pronounIndex":4,"uk":"Вам не можна грати в кімнаті."},
+    {"text":"Ihr ___ (dürfen) heute Eis essen.","verb":"dürfen","pronounIndex":4,"uk":"Вам можна сьогодні їсти морозиво."},
+    {"text":"Ihr ___ (dürfen) nicht Auto fahren.","verb":"dürfen","pronounIndex":4,"uk":"Вам не можна водити машину."},
+    {"text":"Sie ___ (dürfen) mit dem Bus fahren.","verb":"dürfen","pronounIndex":5,"uk":"Їм можна їхати автобусом.","hint":"sie — вони"},
+    {"text":"Sie ___ (dürfen) hier nicht schwimmen.","verb":"dürfen","pronounIndex":5,"uk":"Їм тут не можна плавати.","hint":"sie — вони"},
+    {"text":"Sie ___ (dürfen) heute später kommen.","verb":"dürfen","pronounIndex":5,"uk":"Їм можна сьогодні прийти пізніше.","hint":"sie — вони"},
+    {"text":"Sie ___ (dürfen) den Ball nehmen.","verb":"dürfen","pronounIndex":5,"uk":"Їм можна взяти м'яч.","hint":"sie — вони"},
+    {"text":"Sie ___ (dürfen) hier parken.","verb":"dürfen","pronounIndex":6,"uk":"Вам можна тут паркуватися.","hint":"Sie — Ви"},
+    {"text":"Sie ___ (dürfen) jetzt eintreten.","verb":"dürfen","pronounIndex":6,"uk":"Вам можна зараз увійти.","hint":"Sie — Ви"},
+    {"text":"Sie ___ (dürfen) hier nicht rauchen.","verb":"dürfen","pronounIndex":6,"uk":"Вам тут не можна палити.","hint":"Sie — Ви"},
+    {"text":"Sie ___ (dürfen) die Tür öffnen.","verb":"dürfen","pronounIndex":6,"uk":"Вам можна відчинити двері.","hint":"Sie — Ви"},
+    {"text":"Ich ___ (mögen) Kaffee mit Milch.","verb":"mögen","pronounIndex":0,"uk":"Я люблю каву з молоком."},
+    {"text":"Ich ___ (mögen) keine Äpfel.","verb":"mögen","pronounIndex":0,"uk":"Я не люблю яблука."},
+    {"text":"Ich ___ (mögen) den Sommer sehr.","verb":"mögen","pronounIndex":0,"uk":"Я дуже люблю літо."},
+    {"text":"Ich ___ (mögen) meine Katze.","verb":"mögen","pronounIndex":0,"uk":"Я люблю свою кішку."},
+    {"text":"Du ___ (mögen) Schokolade mit Nüssen.","verb":"mögen","pronounIndex":1,"uk":"Ти любиш шоколад з горіхами."},
+    {"text":"Du ___ (mögen) keinen Fisch.","verb":"mögen","pronounIndex":1,"uk":"Ти не любиш рибу."},
+    {"text":"Du ___ (mögen) Mathe nicht.","verb":"mögen","pronounIndex":1,"uk":"Ти не любиш математику."},
+    {"text":"Du ___ (mögen) die Farbe Grün.","verb":"mögen","pronounIndex":1,"uk":"Ти любиш зелений колір."},
+    {"text":"Er ___ (mögen) Fußball sehr.","verb":"mögen","pronounIndex":2,"uk":"Він дуже любить футбол."},
+    {"text":"Sie ___ (mögen) Musik von Mozart.","verb":"mögen","pronounIndex":2,"uk":"Вона любить музику Моцарта.","hint":"sie — вона"},
+    {"text":"Es ___ (mögen) Bananen sehr.","verb":"mögen","pronounIndex":2,"uk":"Воно дуже любить банани."},
+    {"text":"Er ___ (mögen) keine Tomaten.","verb":"mögen","pronounIndex":2,"uk":"Він не любить помідори."},
+    {"text":"Wir ___ (mögen) Tiere sehr.","verb":"mögen","pronounIndex":3,"uk":"Ми дуже любимо тварин."},
+    {"text":"Wir ___ (mögen) keinen Regen.","verb":"mögen","pronounIndex":3,"uk":"Ми не любимо дощ."},
+    {"text":"Wir ___ (mögen) Rockmusik.","verb":"mögen","pronounIndex":3,"uk":"Ми любимо рок-музику."},
+    {"text":"Wir ___ (mögen) den Herbst.","verb":"mögen","pronounIndex":3,"uk":"Ми любимо осінь."},
+    {"text":"Ihr ___ (mögen) Eis mit Erdbeeren.","verb":"mögen","pronounIndex":4,"uk":"Ви любите морозиво з полуницею."},
+    {"text":"Ihr ___ (mögen) keine Kekse.","verb":"mögen","pronounIndex":4,"uk":"Ви не любите печиво."},
+    {"text":"Ihr ___ (mögen) Deutsch.","verb":"mögen","pronounIndex":4,"uk":"Ви любите німецьку мову."},
+    {"text":"Ihr ___ (mögen) Hühnchen.","verb":"mögen","pronounIndex":4,"uk":"Ви любите курятину."},
+    {"text":"Sie ___ (mögen) Pizza mit Käse.","verb":"mögen","pronounIndex":5,"uk":"Вони люблять піцу з сиром.","hint":"sie — вони"},
+    {"text":"Sie ___ (mögen) keine Hunde.","verb":"mögen","pronounIndex":5,"uk":"Вони не люблять собак.","hint":"sie — вони"},
+    {"text":"Sie ___ (mögen) die Farbe Gelb.","verb":"mögen","pronounIndex":5,"uk":"Вони люблять жовтий колір.","hint":"sie — вони"},
+    {"text":"Sie ___ (mögen) Bücher sehr.","verb":"mögen","pronounIndex":5,"uk":"Вони дуже люблять книжки.","hint":"sie — вони"},
+    {"text":"Sie ___ (mögen) Tee mit Zucker.","verb":"mögen","pronounIndex":6,"uk":"Ви любите чай з цукром.","hint":"Sie — Ви"},
+    {"text":"Sie ___ (mögen) keinen Wein.","verb":"mögen","pronounIndex":6,"uk":"Ви не любите вино.","hint":"Sie — Ви"},
+    {"text":"Sie ___ (mögen) die Stadt Berlin.","verb":"mögen","pronounIndex":6,"uk":"Ви любите місто Берлін.","hint":"Sie — Ви"},
+    {"text":"Sie ___ (mögen) Blumen sehr.","verb":"mögen","pronounIndex":6,"uk":"Ви дуже любите квіти.","hint":"Sie — Ви"},
+    {"text":"Ich ___ (möchten) einen Tee trinken.","verb":"möchten","pronounIndex":0,"uk":"Я хотів би випити чаю."},
+    {"text":"Ich ___ (möchten) ein Glas Wasser.","verb":"möchten","pronounIndex":0,"uk":"Я хотів би склянку води."},
+    {"text":"Ich ___ (möchten) heute ins Kino gehen.","verb":"möchten","pronounIndex":0,"uk":"Я хотів би сьогодні піти в кіно."},
+    {"text":"Ich ___ (möchten) ein neues Buch.","verb":"möchten","pronounIndex":0,"uk":"Я хотів би нову книгу."},
+    {"text":"Du ___ (möchten) einen Apfel essen.","verb":"möchten","pronounIndex":1,"uk":"Ти хотів би з'їсти яблуко."},
+    {"text":"Du ___ (möchten) ein Stück Kuchen.","verb":"möchten","pronounIndex":1,"uk":"Ти хотів би шматок пирога."},
+    {"text":"Du ___ (möchten) mit mir sprechen.","verb":"möchten","pronounIndex":1,"uk":"Ти хотів би поговорити зі мною."},
+    {"text":"Du ___ (möchten) eine Tasse Kaffee.","verb":"möchten","pronounIndex":1,"uk":"Ти хотів би чашку кави."},
+    {"text":"Er ___ (möchten) heute Fußball spielen.","verb":"möchten","pronounIndex":2,"uk":"Він хотів би сьогодні пограти у футбол."},
+    {"text":"Sie ___ (möchten) eine rote Jacke.","verb":"möchten","pronounIndex":2,"uk":"Вона хотіла б червону куртку.","hint":"sie — вона"},
+    {"text":"Es ___ (möchten) Milch trinken.","verb":"möchten","pronounIndex":2,"uk":"Воно хотіло б пити молоко."},
+    {"text":"Er ___ (möchten) ein Stück Brot.","verb":"möchten","pronounIndex":2,"uk":"Він хотів би шматок хліба."},
+    {"text":"Wir ___ (möchten) nach Berlin fahren.","verb":"möchten","pronounIndex":3,"uk":"Ми хотіли б поїхати до Берліна."},
+    {"text":"Wir ___ (möchten) zwei Karten für das Konzert.","verb":"möchten","pronounIndex":3,"uk":"Ми хотіли б два квитки на концерт."},
+    {"text":"Wir ___ (möchten) heute früh aufstehen.","verb":"möchten","pronounIndex":3,"uk":"Ми хотіли б сьогодні рано встати."},
+    {"text":"Wir ___ (möchten) einen großen Garten.","verb":"möchten","pronounIndex":3,"uk":"Ми хотіли б великий сад."},
+    {"text":"Ihr ___ (möchten) im Park spielen.","verb":"möchten","pronounIndex":4,"uk":"Ви хотіли б пограти у парку."},
+    {"text":"Ihr ___ (möchten) zwei Kugeln Eis.","verb":"möchten","pronounIndex":4,"uk":"Ви хотіли б дві порції морозива."},
+    {"text":"Ihr ___ (möchten) morgen Pizza essen.","verb":"möchten","pronounIndex":4,"uk":"Ви хотіли б завтра з'їсти піцу."},
+    {"text":"Ihr ___ (möchten) ein kleines Haus.","verb":"möchten","pronounIndex":4,"uk":"Ви хотіли б невеликий будинок."},
+    {"text":"Sie ___ (möchten) heute Abend tanzen.","verb":"möchten","pronounIndex":5,"uk":"Вони хотіли б сьогодні ввечері потанцювати.","hint":"sie — вони"},
+    {"text":"Sie ___ (möchten) einen neuen Fernseher.","verb":"möchten","pronounIndex":5,"uk":"Вони хотіли б новий телевізор.","hint":"sie — вони"},
+    {"text":"Sie ___ (möchten) bald nach Hause gehen.","verb":"möchten","pronounIndex":5,"uk":"Вони хотіли б скоро піти додому.","hint":"sie — вони"},
+    {"text":"Sie ___ (möchten) viele Bananen.","verb":"möchten","pronounIndex":5,"uk":"Вони хотіли б багато бананів.","hint":"sie — вони"},
+    {"text":"Sie ___ (möchten) am Fenster sitzen.","verb":"möchten","pronounIndex":6,"uk":"Ви хотіли б сидіти біля вікна.","hint":"Sie — Ви"},
+    {"text":"Sie ___ (möchten) einen Salat.","verb":"möchten","pronounIndex":6,"uk":"Ви хотіли б салат.","hint":"Sie — Ви"},
+    {"text":"Sie ___ (möchten) jetzt bezahlen.","verb":"möchten","pronounIndex":6,"uk":"Ви хотіли б зараз заплатити.","hint":"Sie — Ви"},
+    {"text":"Sie ___ (möchten) einen Termin am Montag.","verb":"möchten","pronounIndex":6,"uk":"Ви хотіли б зустріч у понеділок.","hint":"Sie — Ви"}
+  ]
+};
+</script>
+
+<script>
+(function () {
+  "use strict";
+
+  var STORE_KEY = "modal-verbs-v1";
+  var TABS = ["table", "cards", "sentences"];
+  var CHARS = ["ä", "ö", "ü", "ß"];
+  var FLASH_MS = 650;
+  var REQUEUE_AFTER = 3;
+  var SENT_ROUND = 20;
+
+  var state = {
+    verbs: DATA.verbs.map(function (v) { return v.inf; }),
+    tab: "sentences",
+    mistakes: {}
+  };
+  var counted = new Set();
+  var rounds = { cards: null, sentences: null };
+  var timer = null;
+  var lastInput = null;
+
+  var tbl = document.getElementById("tbl");
+  var scoreEl = document.getElementById("score");
+
+  /* ---------- storage (optional; page works without it) ---------- */
+  function load() {
+    try {
+      var raw = localStorage.getItem(STORE_KEY);
+      if (!raw) return;
+      var d = JSON.parse(raw);
+      if (Array.isArray(d.verbs)) {
+        state.verbs = d.verbs.filter(function (x) { return verbIndex(x) !== -1; });
+      }
+      if (TABS.indexOf(d.tab) !== -1) state.tab = d.tab;
+      if (d.mistakes && typeof d.mistakes === "object") state.mistakes = d.mistakes;
+    } catch (e) { /* storage unavailable */ }
+  }
+  function save() {
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (e) { /* ignore */ }
+  }
+
+  /* ---------- helpers ---------- */
+  function el(tag, cls, text) {
+    var node = document.createElement(tag);
+    if (cls) node.className = cls;
+    if (text != null) node.textContent = text;
+    return node;
+  }
+  function verbIndex(inf) {
+    for (var i = 0; i < DATA.verbs.length; i++) if (DATA.verbs[i].inf === inf) return i;
+    return -1;
+  }
+  function formOf(inf, p) {
+    return DATA.verbs[verbIndex(inf)].forms[p];
+  }
+  function isSel(i) { return state.verbs.indexOf(DATA.verbs[i].inf) !== -1; }
+  function selVerbIdx() {
+    var out = [];
+    for (var i = 0; i < DATA.verbs.length; i++) if (isSel(i)) out.push(i);
+    return out;
+  }
+  function sigNow() { return selVerbIdx().join(","); }
+  function shuffle(arr) {
+    for (var i = arr.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var t = arr[i]; arr[i] = arr[j]; arr[j] = t;
+    }
+    return arr;
+  }
+  function configure(inp) {
+    inp.type = "text";
+    inp.className = "ans";
+    inp.setAttribute("autocomplete", "off");
+    inp.setAttribute("autocorrect", "off");
+    inp.setAttribute("autocapitalize", "off");
+    inp.setAttribute("spellcheck", "false");
+    inp.setAttribute("enterkeyhint", "go");
+    inp.setAttribute("lang", "de");
+  }
+
+  /* ---------- answer checking (single shared function) ---------- */
+  function fold(s) {
+    return String(s).trim().toLowerCase()
+      .replace(/ä/g, "ae").replace(/ö/g, "oe").replace(/ü/g, "ue");
+  }
+  function isCorrect(given, expected) {
+    return fold(given) === fold(expected);
+  }
+
+  /* ---------- mistakes ---------- */
+  function addMistake(inf, p) {
+    var k = inf + "|" + p;
+    state.mistakes[k] = (state.mistakes[k] || 0) + 1;
+    save();
+    renderWeak();
+  }
+  function renderWeak() {
+    var body = document.getElementById("weak-body");
+    body.textContent = "";
+    var list = Object.keys(state.mistakes)
+      .filter(function (k) { return state.mistakes[k] > 0; })
+      .map(function (k) {
+        var parts = k.split("|");
+        return { inf: parts[0], p: Number(parts[1]), n: state.mistakes[k] };
+      })
+      .filter(function (x) { return verbIndex(x.inf) !== -1 && x.p >= 0 && x.p < DATA.pronouns.length; })
+      .sort(function (a, b) { return b.n - a.n; })
+      .slice(0, 10);
+    if (!list.length) {
+      body.appendChild(el("p", "note", "Поки що немає помилок."));
+      return;
+    }
+    var ol = el("ol");
+    list.forEach(function (x) {
+      ol.appendChild(el("li", "", DATA.pronouns[x.p] + " + " + x.inf + " → " + formOf(x.inf, x.p) + "  (помилок: " + x.n + ")"));
+    });
+    body.appendChild(ol);
+  }
+
+  /* ---------- special characters bar ---------- */
+  document.addEventListener("focusin", function (e) {
+    if (e.target && e.target.matches && e.target.matches("input.ans")) lastInput = e.target;
+  });
+  function pickTarget() {
+    if (lastInput && lastInput.isConnected && !lastInput.disabled && lastInput.offsetParent !== null) return lastInput;
+    var cands = document.querySelectorAll("section:not([hidden]) input.ans:not([disabled])");
+    return cands.length ? cands[0] : null;
+  }
+  function insertChar(ch) {
+    var inp = pickTarget();
+    if (!inp) return;
+    inp.focus();
+    var s = inp.selectionStart, e = inp.selectionEnd;
+    if (s == null || e == null) { s = e = inp.value.length; }
+    inp.setRangeText(ch, s, e, "end");
+    inp.dispatchEvent(new Event("input", { bubbles: true }));
+  }
+  function charBar() {
+    var bar = el("div", "chars");
+    bar.setAttribute("role", "group");
+    bar.setAttribute("aria-label", "Спецсимволи");
+    CHARS.forEach(function (ch) {
+      var b = el("button", "chr", ch);
+      b.type = "button";
+      b.addEventListener("mousedown", function (e) { e.preventDefault(); });
+      b.addEventListener("pointerdown", function (e) { e.preventDefault(); });
+      b.addEventListener("click", function () { insertChar(ch); });
+      bar.appendChild(b);
+    });
+    return bar;
+  }
+
+  /* ---------- verb checkboxes (shared by all modes) ---------- */
+  function buildVerbBox() {
+    var fs = document.getElementById("verbs");
+    DATA.verbs.forEach(function (v, i) {
+      var lab = el("label");
+      var cb = el("input");
+      cb.type = "checkbox";
+      cb.checked = isSel(i);
+      cb.addEventListener("change", function () { onVerbToggle(i, cb.checked); });
+      lab.append(cb, el("span", "", v.inf), document.createTextNode(" "), el("small", "", v.uk));
+      fs.appendChild(lab);
+    });
+    updateVerbCount();
+  }
+  function updateVerbCount() {
+    var c = document.getElementById("verbcount");
+    var n = selVerbIdx().length;
+    c.textContent = n === DATA.verbs.length ? "усі " + n : n + " з " + DATA.verbs.length;
+  }
+  function onVerbToggle(i, checked) {
+    var inf = DATA.verbs[i].inf;
+    var has = state.verbs.indexOf(inf) !== -1;
+    if (checked && !has) state.verbs.push(inf);
+    if (!checked && has) state.verbs = state.verbs.filter(function (x) { return x !== inf; });
+    save();
+    updateVerbCount();
+    applyColumns();
+    cancelTimer();
+    if (state.tab !== "table") startMode(state.tab);
+  }
+
+  /* ---------- mode 1: table ---------- */
+  function buildTable() {
+    var thead = el("thead");
+    var hr = el("tr");
+    hr.appendChild(el("th", "ph", ""));
+    DATA.verbs.forEach(function (v, c) {
+      var th = el("th", "vh");
+      th.dataset.c = c;
+      th.append(el("div", "vi", v.inf), el("div", "vu", v.uk));
+      hr.appendChild(th);
+    });
+    thead.appendChild(hr);
+
+    var tbody = el("tbody");
+    DATA.pronouns.forEach(function (pr, r) {
+      var tr = el("tr");
+      tr.appendChild(el("th", "ph", pr));
+      DATA.verbs.forEach(function (v, c) {
+        var td = el("td", "cell");
+        td.dataset.r = r;
+        td.dataset.c = c;
+        var inp = el("input");
+        configure(inp);
+        inp.setAttribute("aria-label", pr + " + " + v.inf);
+        var fix = el("div", "fix");
+        fix.hidden = true;
+        td.append(inp, fix);
+        tr.appendChild(td);
+      });
+      tbody.appendChild(tr);
+    });
+    tbl.append(thead, tbody);
+
+    tbl.addEventListener("input", function (e) {
+      var td = e.target.closest ? e.target.closest("td.cell") : null;
+      if (!td) return;
+      td.classList.remove("ok", "bad");
+      var fix = td.querySelector(".fix");
+      fix.hidden = true;
+      fix.textContent = "";
+    });
+    tbl.addEventListener("keydown", function (e) {
+      if (e.target.tagName !== "INPUT") return;
+      if (!(e.key === "Enter" || (e.key === "Tab" && !e.shiftKey))) return;
+      var td = e.target.closest("td.cell");
+      var r = Number(td.dataset.r), c = Number(td.dataset.c);
+      var nx = nextPos(r, c);
+      if (nx) {
+        e.preventDefault();
+        cellInput(nx[0], nx[1]).focus();
+      } else if (e.key === "Enter") {
+        e.preventDefault();
+      }
+    });
+  }
+  function nextPos(r, c) {
+    if (r < DATA.pronouns.length - 1) return [r + 1, c];
+    for (var cc = c + 1; cc < DATA.verbs.length; cc++) {
+      if (isSel(cc)) return [0, cc];
+    }
+    return null;
+  }
+  function cellInput(r, c) {
+    return tbl.querySelector('td.cell[data-r="' + r + '"][data-c="' + c + '"] input');
+  }
+  function applyColumns() {
+    tbl.querySelectorAll("[data-c]").forEach(function (n) {
+      n.hidden = !isSel(Number(n.dataset.c));
+    });
+    checkedScoreReset();
+  }
+  function checkedScoreReset() {
+    scoreEl.textContent = "";
+  }
+  function checkTable() {
+    var ok = 0, total = 0;
+    tbl.querySelectorAll("td.cell").forEach(function (td) {
+      if (td.hidden) return;
+      total++;
+      var r = Number(td.dataset.r), c = Number(td.dataset.c);
+      var inp = td.querySelector("input");
+      var fix = td.querySelector(".fix");
+      var expected = DATA.verbs[c].forms[r];
+      var good = isCorrect(inp.value, expected);
+      td.classList.toggle("ok", good);
+      td.classList.toggle("bad", !good);
+      if (good) {
+        ok++;
+        fix.hidden = true;
+        fix.textContent = "";
+      } else {
+        fix.hidden = false;
+        fix.textContent = "→ " + expected;
+        var key = r + "-" + c;
+        if (!counted.has(key)) {
+          counted.add(key);
+          addMistake(DATA.verbs[c].inf, r);
+        }
+      }
+    });
+    scoreEl.textContent = "Результат: " + ok + " / " + total;
+  }
+  function clearTable() {
+    tbl.querySelectorAll("input").forEach(function (i) { i.value = ""; });
+    tbl.querySelectorAll("td.cell").forEach(function (td) {
+      td.classList.remove("ok", "bad");
+      var fix = td.querySelector(".fix");
+      fix.hidden = true;
+      fix.textContent = "";
+    });
+    counted.clear();
+    scoreEl.textContent = "";
+  }
+
+  /* ---------- modes 2 and 3: round engine ---------- */
+  function cancelTimer() {
+    if (timer) { clearTimeout(timer); timer = null; }
+  }
+
+  function buildPool(mode) {
+    var pool = [];
+    var sel = selVerbIdx();
+    if (mode === "cards") {
+      sel.forEach(function (v) {
+        var verb = DATA.verbs[v];
+        for (var p = 0; p < DATA.pronouns.length; p++) {
+          pool.push({
+            id: "f" + v + "-" + p,
+            kind: "form",
+            inf: verb.inf,
+            p: p,
+            answer: verb.forms[p],
+            uk: verb.uk,
+            label: DATA.pronouns[p] + " + " + verb.inf
+          });
+        }
+      });
+    } else {
+      DATA.sentences.forEach(function (s, i) {
+        if (sel.indexOf(verbIndex(s.verb)) === -1) return;
+        pool.push({
+          id: "s" + i,
+          kind: "sent",
+          inf: s.verb,
+          p: s.pronounIndex,
+          answer: formOf(s.verb, s.pronounIndex),
+          uk: s.hint ? s.uk + " (" + s.hint + ")" : s.uk,
+          label: s.text
+        });
+      });
+      pool = shuffle(pool).slice(0, SENT_ROUND);
+    }
+    return pool;
+  }
+
+  function newRound(mode, pool) {
+    cancelTimer();
+    var r = {
+      mode: mode,
+      sig: sigNow(),
+      total: pool.length,
+      queue: shuffle(pool.slice()),
+      cur: null,
+      phase: "answer",
+      done: new Set(),
+      missed: new Map(),
+      mistakes: 0,
+      finished: false
+    };
+    rounds[mode] = r;
+    nextItem(r);
+  }
+
+  function nextItem(r) {
+    if (r.queue.length === 0) {
+      r.cur = null;
+      r.finished = true;
+    } else {
+      r.cur = r.queue.shift();
+      r.phase = "answer";
+    }
+    renderRound(r.mode);
+  }
+
+  function flashNext(r) {
+    r.phase = "busy";
+    renderRound(r.mode, { flash: true });
+    timer = setTimeout(function () {
+      timer = null;
+      nextItem(r);
+    }, FLASH_MS);
+  }
+
+  function submit(mode, value) {
+    var r = rounds[mode];
+    if (!r || !r.cur || r.phase === "busy") return;
+    var item = r.cur;
+    var ok = isCorrect(value, item.answer);
+    if (r.phase === "retype") {
+      if (ok) flashNext(r);
+      else renderRound(mode, { shake: true, value: value });
+      return;
+    }
+    if (ok) {
+      r.done.add(item.id);
+      flashNext(r);
+      return;
+    }
+    r.mistakes++;
+    r.missed.set(item.id, item);
+    addMistake(item.inf, item.p);
+    r.phase = "retype";
+    r.queue.splice(Math.min(REQUEUE_AFTER, r.queue.length), 0, item);
+    renderRound(mode);
+  }
+
+  function startMode(mode) {
+    var r = rounds[mode];
+    if (!r || r.sig !== sigNow()) {
+      newRound(mode, buildPool(mode));
+      return;
+    }
+    if (r.phase === "busy" && !timer) {
+      nextItem(r);
+      return;
+    }
+    renderRound(mode);
+  }
+
+  function renderRound(mode, opts) {
+    opts = opts || {};
+    var box = document.getElementById("box-" + mode);
+    var r = rounds[mode];
+    box.textContent = "";
+    if (!r || r.total === 0) {
+      box.appendChild(el("p", "note", "Оберіть хоча б одне дієслово вище."));
+      return;
+    }
+    if (r.finished) {
+      box.appendChild(summary(mode, r));
+      return;
+    }
+    var item = r.cur;
+    var busy = r.phase === "busy";
+    var card = el("div", "card" + (opts.flash ? " flash" : ""));
+
+    var progress = el("div", "progress", "Виконано " + r.done.size + " з " + r.total + " · Помилок: " + r.mistakes);
+    card.appendChild(progress);
+    var bar = el("div", "bar");
+    var fill = el("span");
+    fill.style.width = Math.round(r.done.size / r.total * 100) + "%";
+    bar.appendChild(fill);
+    card.appendChild(bar);
+
+    if (item.kind === "form") {
+      var pr = el("div", "prompt");
+      pr.textContent = DATA.pronouns[item.p] + " + " + item.inf;
+      card.appendChild(pr);
+    } else {
+      card.appendChild(el("div", "prompt sent", item.label));
+    }
+    card.appendChild(el("div", "sub", item.uk));
+
+    var form = el("form", "ansrow");
+    form.setAttribute("autocomplete", "off");
+    var inp = el("input");
+    configure(inp);
+    inp.placeholder = "Введіть форму";
+    if (opts.value != null) inp.value = opts.value;
+    if (opts.shake) inp.classList.add("bad");
+    inp.disabled = busy;
+    var btn = el("button", "primary", "Перевірити");
+    btn.type = "submit";
+    btn.disabled = busy;
+    form.append(inp, btn);
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+      submit(mode, inp.value);
+    });
+    card.appendChild(form);
+
+    var fb = el("div", "feedback");
+    if (busy) {
+      fb.appendChild(el("p", "ok", "Правильно!"));
+    } else if (r.phase === "retype") {
+      fb.appendChild(el("p", "fix", "Правильно: " + item.answer));
+      fb.appendChild(el("p", "note", "Введіть правильну форму, щоб продовжити."));
+    }
+    card.appendChild(fb);
+    card.appendChild(charBar());
+
+    box.appendChild(card);
+    if (!busy) inp.focus();
+  }
+
+  function summary(mode, r) {
+    var card = el("div", "card summary");
+    card.appendChild(el("h2", "", "Раунд завершено"));
+    card.appendChild(el("p", "", "Усього: " + r.total + ". Помилок: " + r.mistakes + "."));
+    if (r.missed.size === 0) {
+      card.appendChild(el("p", "ok", "Жодної помилки."));
+    } else {
+      card.appendChild(el("p", "note", "Пропущені форми:"));
+      var ul = el("ul", "missed");
+      r.missed.forEach(function (item) {
+        ul.appendChild(el("li", "", item.label + " → " + item.answer));
+      });
+      card.appendChild(ul);
+    }
+    var row = el("div", "btnrow");
+    var again = el("button", "primary", "Ще раз");
+    again.type = "button";
+    again.addEventListener("click", function () { newRound(mode, buildPool(mode)); });
+    var only = el("button", "", "Тільки помилки");
+    only.type = "button";
+    only.disabled = r.missed.size === 0;
+    only.addEventListener("click", function () { newRound(mode, Array.from(r.missed.values())); });
+    row.append(again, only);
+    card.appendChild(row);
+    return card;
+  }
+
+  /* ---------- tabs ---------- */
+  function showTab(t) {
+    state.tab = t;
+    save();
+    cancelTimer();
+    document.querySelectorAll(".tabs button").forEach(function (b) {
+      var on = b.dataset.tab === t;
+      b.setAttribute("aria-selected", on ? "true" : "false");
+    });
+    TABS.forEach(function (id) {
+      document.getElementById("sec-" + id).hidden = id !== t;
+    });
+    if (t === "cards" || t === "sentences") startMode(t);
+  }
+
+  /* ---------- init ---------- */
+  load();
+  buildVerbBox();
+  buildTable();
+  document.getElementById("charbar-table").appendChild(charBar());
+  applyColumns();
+  renderWeak();
+
+  document.querySelectorAll(".tabs button").forEach(function (b) {
+    b.addEventListener("click", function () { showTab(b.dataset.tab); });
+  });
+  document.getElementById("btn-check").addEventListener("click", checkTable);
+  document.getElementById("btn-clear").addEventListener("click", clearTable);
+  document.getElementById("reset").addEventListener("click", function () {
+    state.mistakes = {};
+    save();
+    renderWeak();
+  });
+
+  showTab(TABS.indexOf(state.tab) !== -1 ? state.tab : "sentences");
+})();
+</script>
+</body>
+</html>

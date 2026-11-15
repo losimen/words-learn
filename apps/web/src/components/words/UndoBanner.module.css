@@ -1,0 +1,22 @@
+/* a margin note: an accent rule on the left, the sentence, a text button */
+.banner {
+  display: flex;
+  gap: var(--s2);
+  align-items: center;
+  justify-content: space-between;
+  min-height: 44px;
+  padding-left: var(--s3);
+  border-left: 2px solid var(--accent);
+}
+
+.text {
+  min-width: 0;
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+/* the label of the text button ends at the edge of the column */
+.undo {
+  flex: none;
+  margin-right: calc(-1 * var(--s3));
+}

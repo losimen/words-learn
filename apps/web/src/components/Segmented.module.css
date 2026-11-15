@@ -1,0 +1,42 @@
+.tabs {
+  display: flex;
+  gap: var(--s5);
+  border-bottom: 1px solid var(--border);
+}
+
+.tab {
+  position: relative;
+  min-height: 44px;
+  padding: 0;
+  color: var(--muted);
+  font-weight: 550;
+  font-size: 16px;
+  transition: color var(--t-fast) var(--ease);
+}
+
+.tab::after {
+  position: absolute;
+  right: 0;
+  bottom: -1px;
+  left: 0;
+  height: 2px;
+  background: var(--accent);
+  opacity: 0;
+  transition: opacity var(--t-fast) var(--ease);
+  content: '';
+}
+
+.selected,
+.tab:active {
+  color: var(--text);
+}
+
+@media (hover: hover) {
+  .tab:hover {
+    color: var(--text);
+  }
+}
+
+.selected::after {
+  opacity: 1;
+}

@@ -1,0 +1,32 @@
+name: words-local
+
+services:
+  app:
+    build: .
+    image: words-learn:latest
+    restart: unless-stopped
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      NODE_ENV: production
+      HOST: 0.0.0.0
+      PORT: "3000"
+      WEB_DIST: /app/web
+      DATABASE_PATH: /data/words.db
+      BOT_TOKEN: ${BOT_TOKEN:-}
+      PUBLIC_URL: http://localhost:3000
+      BOT_MODE: ${BOT_MODE:-auto}       # auto -> polling here; a token that has a webhook is refused unless BOT_MODE=polling (9.1)
+      TRUST_PROXY: "false"
+    ports:
+      - "127.0.0.1:3000:3000"
+    volumes:
+      - words_data_local:/data
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "5"
+
+volumes:
+  words_data_local:

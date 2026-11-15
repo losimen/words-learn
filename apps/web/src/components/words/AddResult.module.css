@@ -1,0 +1,45 @@
+/* a note in the margin of the page: an accent rule on the left, three short lists */
+.result {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s3);
+  padding-left: var(--s3);
+  line-height: 1.4;
+  border-left: 2px solid var(--accent);
+  overflow-wrap: anywhere;
+}
+
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s1);
+}
+
+.heading {
+  font-weight: 650;
+  font-size: 16px;
+}
+
+.problems {
+  color: var(--bad);
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.raw {
+  font-family: var(--font-word);
+}
+
+.more,
+.tip {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.tip {
+  margin-top: var(--s1);
+}

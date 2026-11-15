@@ -1,0 +1,71 @@
+.header {
+  display: flex;
+  gap: var(--s3);
+  align-items: center;
+  min-height: 44px;
+  margin-bottom: calc(-1 * var(--s2));
+}
+
+.progress {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--s1);
+  min-width: 0;
+}
+
+.figure {
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 550;
+  font-variant-numeric: tabular-nums;
+}
+
+/* twenty dots in one row: grey not asked yet, ok answered first time, bad missed first time */
+.dots {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.dot {
+  width: 6px;
+  height: 6px;
+  background: var(--border);
+  border-radius: 50%;
+}
+
+.ok {
+  background: var(--ok);
+}
+
+.bad {
+  background: var(--bad);
+}
+
+.actions {
+  display: flex;
+  gap: var(--s1);
+  align-items: center;
+  margin-right: calc(-1 * var(--s3));
+}
+
+.stop {
+  flex: none;
+}
+
+.hideKeyboard {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-left: -10px;
+  color: var(--muted);
+  border-radius: var(--r-sm);
+  touch-action: manipulation;
+}
+
+.hideKeyboard:active {
+  color: var(--text);
+}

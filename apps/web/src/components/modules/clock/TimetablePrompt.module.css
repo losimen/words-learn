@@ -1,0 +1,103 @@
+/* «Розклад»: the documents. Each look keeps the text readable in both schemes; the board is dark on purpose. */
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s3);
+  padding-top: var(--s2);
+}
+
+.doc {
+  overflow-x: auto;
+  border-radius: var(--r-md);
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+  line-height: 1.35;
+}
+
+.title {
+  padding: var(--s2) var(--s3);
+  font-weight: 650;
+  text-align: left;
+}
+
+.table th,
+.table td {
+  padding: 6px var(--s3);
+  text-align: left;
+  white-space: nowrap;
+}
+
+.table th {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+/* the departure board: dark blue, yellow monospace */
+.fahrplan {
+  color: #ffd84a;
+  background: #13274f;
+}
+
+.fahrplan .table {
+  font-family: ui-monospace, 'SFMono-Regular', Menlo, monospace;
+}
+
+.fahrplan .title,
+.fahrplan th {
+  color: #ffffff;
+}
+
+/* the door sign of a shop: white plate, dark letters */
+.sign {
+  color: #22201c;
+  background: #ffffff;
+  border: 2px solid #22201c;
+}
+
+/* the cinema: a strip of tickets */
+.kino {
+  color: var(--text);
+  background: var(--warn-soft);
+  border: 1px dashed var(--warn);
+}
+
+/* a doctor's hours, a course: a plain card */
+.plain {
+  color: var(--text);
+  background: var(--bg);
+  border: 1px solid var(--border);
+}
+
+.plain .title {
+  border-bottom: 1px solid var(--border);
+}
+
+/* the row of the answer, after the verdict */
+.lit {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+  background: color-mix(in srgb, var(--accent) 22%, transparent);
+}
+
+.fahrplan .lit {
+  outline-color: #ffd84a;
+  background: rgb(255 216 74 / 0.18);
+}
+
+.question {
+  color: var(--muted);
+  font-size: 15px;
+}
+
+.gap {
+  color: var(--text);
+  font-size: 20px;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}

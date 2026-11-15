@@ -1,0 +1,24 @@
+.wrap {
+  display: inline-flex;
+  flex: none;
+}
+
+/* new: a hollow ring in --muted (3 : 1 against the paper) */
+.mark {
+  width: 8px;
+  height: 8px;
+  border: 1.5px solid var(--muted);
+  border-radius: 50%;
+}
+
+/* learning: the left half filled (two hard stops — a shape, not a gradient) */
+.learning {
+  background: linear-gradient(to right, var(--warn) 50%, transparent 50%) border-box;
+  border-color: var(--warn);
+}
+
+/* learned: filled */
+.learned {
+  background: var(--ok);
+  border-color: var(--ok);
+}

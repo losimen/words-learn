@@ -1,0 +1,34 @@
+.session {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s4);
+}
+
+/* keyboard open: every row counts */
+.compact {
+  gap: var(--s3);
+}
+
+/* the German frame of a context exercise: under the field, muted, in the serif face */
+.frame {
+  color: var(--muted);
+  font-size: 18px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+/* a context frame with two gaps: the hint under the frame, muted */
+.twoGaps {
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+/* the soft reject of an answer («Напиши словами …»): nothing was judged, the field keeps the text */
+.retryHint {
+  margin: 0;
+  color: var(--warn);
+  font-size: 14px;
+  line-height: 1.4;
+}

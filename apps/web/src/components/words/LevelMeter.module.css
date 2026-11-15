@@ -1,0 +1,19 @@
+.meter {
+  display: inline-flex;
+  flex: none;
+  gap: 4px;
+  align-items: center;
+}
+
+/* empty: a ring in --muted (3 : 1 against the surface); filled: the accent */
+.dot {
+  width: 6px;
+  height: 6px;
+  border: 1.5px solid var(--muted);
+  border-radius: 50%;
+}
+
+.filled {
+  background: var(--accent);
+  border-color: var(--accent);
+}

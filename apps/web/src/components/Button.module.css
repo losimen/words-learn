@@ -1,0 +1,130 @@
+.button {
+  position: relative;
+  display: inline-flex;
+  gap: var(--s2);
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 var(--s3);
+  overflow: hidden;
+  font-weight: 550;
+  font-size: 16px;
+  line-height: 1.2;
+  text-align: center;
+  text-decoration: none;
+  border-radius: var(--r-md);
+  transition:
+    background-color var(--t-fast) var(--ease),
+    opacity var(--t-fast) var(--ease);
+  user-select: none;
+  touch-action: manipulation;
+}
+
+.block {
+  display: flex;
+  width: 100%;
+}
+
+.button:disabled {
+  cursor: default;
+  opacity: 0.45;
+}
+
+/* primary: the one filled action of a view */
+.primary {
+  min-height: 48px;
+  padding: 0 var(--s5);
+  color: var(--on-accent);
+  background: var(--accent);
+}
+
+.primary:active:not(:disabled) {
+  background: color-mix(in srgb, var(--accent) 86%, var(--text));
+}
+
+/* secondary / destructive: text buttons */
+.secondary {
+  color: var(--link);
+}
+
+.destructive {
+  color: var(--bad);
+}
+
+.secondary:active:not(:disabled) {
+  background: var(--accent-soft);
+}
+
+.destructive:active:not(:disabled) {
+  background: var(--bad-soft);
+}
+
+@media (hover: hover) {
+  .primary:hover:not(:disabled) {
+    background: color-mix(in srgb, var(--accent) 90%, var(--text));
+  }
+
+  .secondary:hover:not(:disabled) {
+    background: var(--accent-soft);
+  }
+
+  .destructive:hover:not(:disabled) {
+    background: var(--bad-soft);
+  }
+}
+
+/* busy: the label stays where it is (no layout shift); an ink line is drawn under it, again and again */
+.busy:disabled {
+  opacity: 0.7;
+}
+
+.busy::after {
+  position: absolute;
+  right: var(--r-md);
+  bottom: 6px;
+  left: var(--r-md);
+  height: 2px;
+  background: currentcolor;
+  border-radius: 1px;
+  animation: button-busy 1.2s var(--ease) infinite;
+  content: '';
+}
+
+/* the line is drawn from the left, then taken up again towards the right */
+@keyframes button-busy {
+  0% {
+    transform: scaleX(0);
+    transform-origin: left;
+  }
+
+  50% {
+    transform: scaleX(1);
+    transform-origin: left;
+  }
+
+  50.01% {
+    transform: scaleX(1);
+    transform-origin: right;
+  }
+
+  100% {
+    transform: scaleX(0);
+    transform-origin: right;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .busy::after {
+    animation: button-busy-fade 1.2s ease-in-out infinite alternate;
+  }
+}
+
+@keyframes button-busy-fade {
+  from {
+    opacity: 0.2;
+  }
+
+  to {
+    opacity: 0.9;
+  }
+}

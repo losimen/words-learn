@@ -1,0 +1,21 @@
+/* as tall as the view; the round itself is a column of its own */
+.screen {
+  min-height: 100%;
+  padding-top: var(--s2);
+}
+
+/* keyboard open: the screen gives the field every pixel it can */
+.compact {
+  padding-top: 0;
+  padding-bottom: var(--s3);
+}
+
+.skeleton {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s4);
+}
+
+.skeletonCard {
+  min-height: 176px;
+}

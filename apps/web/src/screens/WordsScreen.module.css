@@ -1,0 +1,85 @@
+/* header, search, undo banner, list: one column with even air between whatever is there */
+.words {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s4);
+}
+
+.header {
+  display: flex;
+  gap: var(--s4);
+  align-items: center;
+  justify-content: space-between;
+  min-height: 48px;
+}
+
+.heading {
+  min-width: 0;
+}
+
+.count {
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.add {
+  flex: none;
+}
+
+.body {
+  transition: opacity var(--t-fast) var(--ease);
+}
+
+.stale {
+  opacity: 0.55;
+}
+
+/* what the three marks mean: one quiet line above the list */
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s1) var(--s4);
+  align-items: center;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.legendItem {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.list {
+  margin-top: var(--s2);
+  border-top: 1px solid var(--border);
+}
+
+.shown {
+  margin: var(--s3) 0 var(--s1);
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.nothing {
+  padding-top: var(--s5);
+  font-size: 18px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+/* first load: rows of two lines, ruled like the list */
+.skeleton {
+  border-top: 1px solid var(--border);
+}
+
+.skeletonRow {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s2);
+  justify-content: center;
+  height: 57px;
+  border-bottom: 1px solid var(--border);
+}

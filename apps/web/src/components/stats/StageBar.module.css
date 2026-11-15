@@ -1,0 +1,57 @@
+.wrap {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s2);
+}
+
+.bar {
+  display: flex;
+  gap: 2px;
+  height: 6px;
+}
+
+/* new: hollow, like its mark; a segment never gets too thin to see */
+.segment {
+  flex: 1 1 0;
+  min-width: 6px;
+  border: 1.5px solid var(--muted);
+  border-radius: 1px;
+}
+
+/* learning: the lower half filled (two hard stops — a shape, not a gradient) */
+.learning {
+  background: linear-gradient(to top, var(--warn) 50%, transparent 50%) border-box;
+  border-color: var(--warn);
+}
+
+/* learned: filled */
+.learned {
+  background: var(--ok);
+  border-color: var(--ok);
+}
+
+/* no cards yet: an empty line */
+.none {
+  border-color: var(--border);
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s1) var(--s4);
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.item {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.number {
+  color: var(--text);
+  font-size: 16px;
+  font-variant-numeric: tabular-nums;
+}

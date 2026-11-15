@@ -1,0 +1,62 @@
+.landing {
+  padding-top: var(--s7);
+}
+
+.tagline {
+  max-width: 26em;
+  margin-top: var(--s3);
+  font-size: 18px;
+  line-height: 1.45;
+  text-wrap: balance;
+}
+
+/* a dead login link: said once, plainly, where the eye already is */
+.notice {
+  margin-top: var(--s5);
+  padding: var(--s1) 0 var(--s1) var(--s3);
+  border-left: 2px solid var(--warn);
+}
+
+.how {
+  margin-top: var(--s6);
+}
+
+/* the three steps: a ruled, numbered list */
+.steps {
+  margin-top: var(--s2);
+  border-top: 1px solid var(--border);
+}
+
+.step {
+  display: grid;
+  grid-template-columns: 28px 1fr;
+  align-items: baseline;
+  padding: var(--s3) 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.number {
+  color: var(--accent);
+  font-size: 18px;
+  font-variant-numeric: tabular-nums;
+}
+
+.actions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s2);
+  margin-top: var(--s6);
+}
+
+.buttonSkeleton {
+  border-radius: var(--r-md);
+}
+
+.unavailable {
+  color: var(--muted);
+}
+
+/* a text button: its label lines up with the sentence above it */
+.retry {
+  margin: var(--s1) 0 0 calc(-1 * var(--s3));
+}

@@ -1,0 +1,97 @@
+/* the module cards: ruled like the word list, one card per module */
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s3);
+}
+
+.card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--s1);
+  min-height: 44px;
+  padding: var(--s4) var(--s5) var(--s4) var(--s4);
+  color: var(--text);
+  text-decoration: none;
+  background: var(--surface);
+  border-radius: var(--r-lg);
+  box-shadow: var(--shadow-card);
+  transition: background-color var(--t-fast) var(--ease);
+  touch-action: manipulation;
+}
+
+.card:active {
+  background: var(--accent-soft);
+}
+
+@media (hover: hover) {
+  .card:hover {
+    background: var(--accent-soft);
+  }
+}
+
+.title {
+  font-size: 22px;
+  line-height: 1.25;
+}
+
+.subtitle {
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.progress {
+  display: flex;
+  gap: var(--s3);
+  align-items: center;
+  margin-top: var(--s2);
+}
+
+/* a thin bar: how much of the module has been answered on the first try */
+.bar {
+  flex: 1;
+  height: 4px;
+  overflow: hidden;
+  background: var(--border);
+  border-radius: 2px;
+}
+
+.fill {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+  border-radius: 2px;
+}
+
+.figure {
+  color: var(--muted);
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* the second small line of the card: how many of the module's words the user has */
+.words {
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.4;
+  font-variant-numeric: tabular-nums;
+}
+
+.weak {
+  color: var(--warn);
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.chevron {
+  position: absolute;
+  top: 50%;
+  right: var(--s4);
+  color: var(--muted);
+  font-size: 22px;
+  line-height: 1;
+  transform: translateY(-50%);
+}

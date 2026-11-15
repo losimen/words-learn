@@ -1,0 +1,68 @@
+.overlay {
+  position: fixed;
+  top: 0;
+  right: 0;
+  left: 0;
+  z-index: 50;
+  display: grid;
+  place-items: center;
+  height: var(--app-height, 100dvh);
+  padding: var(--s4);
+}
+
+.backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgb(0 0 0 / 0.4);
+  animation: confirm-fade var(--t-base) var(--ease);
+}
+
+.dialog {
+  position: relative;
+  width: 100%;
+  max-width: 360px;
+  padding: var(--s5) var(--s5) var(--s3);
+  background: var(--surface);
+  border-radius: var(--r-lg);
+  outline: none;
+  box-shadow: var(--shadow-card);
+  animation: confirm-in var(--t-base) var(--ease);
+}
+
+.title {
+  font-weight: 650;
+  font-size: 18px;
+  line-height: 1.3;
+}
+
+.body {
+  margin-top: var(--s2);
+  color: var(--muted);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2);
+  justify-content: flex-end;
+  margin: var(--s4) calc(-1 * var(--s3)) 0;
+}
+
+@keyframes confirm-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes confirm-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dialog {
+    animation-name: confirm-fade;
+  }
+}

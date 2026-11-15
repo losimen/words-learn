@@ -1,0 +1,57 @@
+:root {
+  /* built-in palette: light */
+  --p-bg: #f4efe6;        /* paper */
+  --p-surface: #fffcf6;   /* index card */
+  --p-text: #22201c;      /* ink */
+  --p-muted: #6b655b;
+  --p-border: #e0d7c6;
+  --p-accent: #1f5f5b;    /* petrol green */
+  --p-on-accent: #ffffff;
+  --p-ok: #2b7a4b;
+  --p-warn: #96590f;
+  --p-bad: #b3412f;
+  color-scheme: light;
+}
+:root[data-scheme='dark'] {
+  --p-bg: #171614;
+  --p-surface: #211f1c;
+  --p-text: #ede7db;
+  --p-muted: #a39d90;
+  --p-border: #37322b;
+  --p-accent: #6fc2b8;
+  --p-on-accent: #0f201e;
+  --p-ok: #6cc08b;
+  --p-warn: #e0b15a;
+  --p-bad: #ee8b74;
+  color-scheme: dark;
+}
+:root {
+  /* semantic tokens: Telegram theme first, built-in palette as fallback */
+  --bg: var(--tg-theme-secondary-bg-color, var(--p-bg));
+  --surface: var(--tg-theme-section-bg-color, var(--tg-theme-bg-color, var(--p-surface)));
+  --text: var(--tg-theme-text-color, var(--p-text));
+  --muted: var(--tg-theme-subtitle-text-color, var(--tg-theme-hint-color, var(--p-muted)));
+  --border: var(--tg-theme-section-separator-color, var(--p-border));
+  /* the accent family is the product's own in both habitats: Telegram supplies the scheme and the neutrals only */
+  --accent: var(--p-accent);
+  --on-accent: var(--p-on-accent);
+  --link: var(--p-accent);
+  --bad: var(--tg-theme-destructive-text-color, var(--p-bad));
+  --ok: var(--p-ok);
+  --warn: var(--p-warn);
+  --ok-soft: color-mix(in srgb, var(--ok) 14%, var(--surface));
+  --warn-soft: color-mix(in srgb, var(--warn) 16%, var(--surface));
+  --bad-soft: color-mix(in srgb, var(--bad) 12%, var(--surface));
+  --accent-soft: color-mix(in srgb, var(--accent) 12%, var(--surface));
+
+  /* type */
+  --font-ui: 'Onest Variable', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-word: 'Literata Variable', Georgia, 'Times New Roman', serif;
+
+  /* space (4 px grid), radii, motion */
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px; --s7: 48px;
+  --r-sm: 10px; --r-md: 14px; --r-lg: 20px;
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --t-fast: 120ms; --t-base: 200ms; --t-slow: 320ms;
+  --shadow-card: 0 1px 0 var(--border), 0 12px 28px -18px rgb(0 0 0 / 0.35);
+}

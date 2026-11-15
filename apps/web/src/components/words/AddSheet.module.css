@@ -1,0 +1,39 @@
+.panel {
+  padding-top: var(--s4);
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s4);
+}
+
+/* the card is already there, or why the pair was not accepted */
+.note {
+  color: var(--bad);
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+/* the report of a bulk add, above the field it was sent from; scrolled to together with the tabs above it */
+.report {
+  scroll-margin-top: 96px;
+}
+
+.report:not(:empty) {
+  margin-bottom: var(--s5);
+}
+
+/* what can be done about the report: take the batch back (left), or be done with it (right) — two text buttons whose
+   labels line up with the lists */
+.reportActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2);
+  align-items: center;
+  margin: calc(-1 * var(--s1)) calc(-1 * var(--s3)) calc(-1 * var(--s2));
+}
+
+.done {
+  margin-left: auto;
+}

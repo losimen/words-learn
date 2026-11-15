@@ -1,0 +1,39 @@
+/* seven strokes on one base line */
+.bars {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  max-width: 360px;
+  margin-left: auto;
+  padding-top: var(--s1);
+}
+
+.day {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  align-items: center;
+  min-width: 24px;
+}
+
+.bar {
+  width: 6px;
+  background: var(--text);
+  border-radius: 1px;
+}
+
+.letter {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.3;
+}
+
+/* today: the stroke that is still being drawn */
+.today .bar {
+  background: var(--accent);
+}
+
+.today .letter {
+  color: var(--text);
+  font-weight: 550;
+}

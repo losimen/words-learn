@@ -1,0 +1,64 @@
+/* the dial: theme colours only, so it follows the light and the dark scheme */
+.clock {
+  display: block;
+  width: 100%;
+  max-width: 220px;
+  height: auto;
+  margin: 0 auto;
+}
+
+.face {
+  fill: var(--surface);
+  stroke: var(--text);
+  stroke-width: 4;
+}
+
+.ink {
+  fill: none;
+  stroke: var(--text);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.hands {
+  stroke: var(--text);
+  stroke-linecap: round;
+}
+
+.hands > g {
+  transition: none;
+}
+
+.animate > g {
+  transition: transform var(--t-slow) var(--ease);
+}
+
+.hour {
+  stroke-width: 7;
+}
+
+.minute {
+  stroke-width: 3.5;
+}
+
+/* the learner's wrong time, under the right one */
+.ghost {
+  stroke: var(--bad);
+  opacity: 0.45;
+}
+
+/* the hands before the time is known */
+.unset {
+  stroke: var(--muted);
+  opacity: 0.5;
+}
+
+.pin {
+  fill: var(--text);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate > g {
+    transition: none;
+  }
+}

@@ -1,0 +1,95 @@
+/* the prompts of «Wo чи Wohin?»; theme tokens only */
+.body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--s2);
+  justify-content: center;
+  padding-top: var(--s2);
+}
+
+/* the drawing of a place: as big as the scene of «Імператив»; an image, the SVG is never inlined */
+.picture {
+  display: block;
+  align-self: center;
+  width: 100%;
+  max-width: 280px;
+  height: auto;
+  object-fit: contain;
+  border-radius: var(--r-md);
+}
+
+/* the keyboard is open: the drawing shrinks, so the sentence stays visible above the keyboard */
+.compact .picture {
+  max-height: 110px;
+}
+
+.sentence {
+  color: var(--text);
+  font-size: 24px;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.noun {
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.cue {
+  color: var(--text);
+  font-size: 24px;
+}
+
+.lines {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.line {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s1) var(--s2);
+  align-items: baseline;
+  min-height: 44px;
+  padding: var(--s2) var(--s3);
+  color: var(--text);
+  font-size: 17px;
+  line-height: 1.4;
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+}
+
+.text {
+  overflow-wrap: anywhere;
+}
+
+.pending {
+  color: var(--muted);
+}
+
+/* marked like the current cell of «Три форми» */
+.current {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--accent-soft);
+}
+
+.done {
+  background: var(--ok-soft);
+  border-color: var(--ok);
+}
+
+/* the question of a done line («Wohin?»): a small tag */
+.label {
+  padding: 0 var(--s2);
+  color: var(--muted);
+  font-size: 13px;
+  white-space: nowrap;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+}

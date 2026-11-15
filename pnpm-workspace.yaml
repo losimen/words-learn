@@ -1,0 +1,13 @@
+packages:
+  - "packages/*"
+  - "apps/*"
+
+# pnpm 11 refuses to run dependency build scripts unless each one is decided here.
+# better-sqlite3 13 ships prebuilt binaries inside the package and loads them without building -> false
+# (this also means no compiler toolchain is needed in Docker). esbuild needs its postinstall -> true.
+allowBuilds:
+  better-sqlite3: false
+  esbuild: true
+
+minimumReleaseAgeExclude:
+  - zod@4.6.7

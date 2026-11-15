@@ -1,0 +1,57 @@
+name: words
+
+services:
+  app:
+    build: .
+    image: words-learn:latest
+    restart: unless-stopped
+    env_file:                           # optional overrides (WEBHOOK_SECRET, LOG_LEVEL, ...); DOMAIN and BOT_TOKEN are read by compose itself
+      - path: .env
+        required: false
+    environment:
+      NODE_ENV: production
+      HOST: 0.0.0.0                     # pinned: Caddy and the health check reach the app at :3000 whatever .env says
+      PORT: "3000"
+      WEB_DIST: /app/web
+      DATABASE_PATH: /data/words.db
+      BOT_TOKEN: ${BOT_TOKEN:-}
+      PUBLIC_URL: https://${DOMAIN:?Set DOMAIN in .env to the public host name, e.g. words.example.com}
+      BOT_MODE: ${BOT_MODE:-auto}       # auto -> webhook, because PUBLIC_URL is public https
+      TRUST_PROXY: "true"
+    volumes:
+      - words_data:/data
+    expose:
+      - "3000"
+    stop_grace_period: 20s
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "5"
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    depends_on:
+      app:
+        condition: service_healthy
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      DOMAIN: ${DOMAIN:?Set DOMAIN in .env}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data                # certificates and ACME account: must persist
+      - caddy_config:/config
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "5"
+
+volumes:
+  words_data:
+  caddy_data:
+  caddy_config:

@@ -1,0 +1,153 @@
+.section {
+  margin-top: var(--s6);
+}
+
+/* the rows of a section: ruled like the word list */
+.rows {
+  margin-top: var(--s2);
+  border-top: 1px solid var(--border);
+}
+
+.text {
+  margin-top: var(--s2);
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.note {
+  margin-top: var(--s2);
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+/* ── mode: three radio rows ── */
+.option {
+  display: flex;
+  gap: var(--s3);
+  align-items: flex-start;
+  min-height: 56px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border);
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+/* the mark: a ring in --muted; the chosen one is the accent with a dot of the same ink */
+.radio {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin: 2px 0 0;
+  background: transparent;
+  border: 1.5px solid var(--muted);
+  border-radius: 50%;
+  cursor: pointer;
+  appearance: none;
+  transition: border-color var(--t-fast) var(--ease);
+}
+
+.radio:checked {
+  background: var(--accent);
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 3.5px var(--bg);
+}
+
+.optionText {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.optionLabel {
+  font-weight: 550;
+  line-height: 24px;
+}
+
+.optionHint {
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+/* ── help: eight sections that open in place ── */
+.help {
+  border-bottom: 1px solid var(--border);
+}
+
+.summary {
+  display: flex;
+  gap: var(--s3);
+  align-items: center;
+  justify-content: space-between;
+  min-height: 48px;
+  font-weight: 550;
+  list-style: none;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.summary::-webkit-details-marker {
+  display: none;
+}
+
+.summary:focus-visible {
+  outline-offset: -2px;
+}
+
+/* a plus that turns into a cross while the section is open */
+.toggle {
+  flex: none;
+  color: var(--muted);
+  transition: transform var(--t-fast) var(--ease);
+}
+
+.help[open] .toggle {
+  transform: rotate(45deg);
+}
+
+.helpBody {
+  max-width: 34em;
+  padding-bottom: var(--s4);
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+/* ── bot, account: text buttons whose labels line up with the text above them ── */
+.actions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  margin-top: var(--s1);
+}
+
+.action {
+  margin-left: calc(-1 * var(--s3));
+}
+
+/* pressed: the same answer as under a pointer */
+.option:active .radio:not(:checked) {
+  border-color: var(--accent);
+}
+
+.summary:active,
+.summary:active .toggle {
+  color: var(--accent);
+}
+
+@media (hover: hover) {
+  .option:hover .radio:not(:checked) {
+    border-color: var(--accent);
+  }
+
+  .summary:hover,
+  .summary:hover .toggle {
+    color: var(--accent);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .toggle {
+    transition: none;
+  }
+}

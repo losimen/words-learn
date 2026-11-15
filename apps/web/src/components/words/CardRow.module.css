@@ -1,0 +1,63 @@
+/* rows are ruled like a notebook page: a hairline under each, no cards around them */
+.item {
+  border-bottom: 1px solid var(--border);
+}
+
+/* the pressed tint reaches a little beyond the text on both sides */
+.row {
+  display: flex;
+  gap: var(--s3);
+  align-items: flex-start;
+  width: calc(100% + 2 * var(--s2));
+  min-height: 56px;
+  margin: 0 calc(-1 * var(--s2));
+  padding: 10px var(--s2);
+  text-align: left;
+  border-radius: var(--r-sm);
+  transition: background-color var(--t-fast) var(--ease);
+  touch-action: manipulation;
+}
+
+.row:active {
+  background: var(--accent-soft);
+}
+
+@media (hover: hover) {
+  .row:hover {
+    background: var(--accent-soft);
+  }
+}
+
+.row:focus-visible {
+  outline-offset: -2px;
+}
+
+/* level with the middle of the first line */
+.dot {
+  margin-top: 8px;
+}
+
+.texts {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.foreign,
+.native {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.foreign {
+  font-size: 18px;
+  line-height: 24px;
+}
+
+.native {
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 20px;
+}

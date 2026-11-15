@@ -1,0 +1,266 @@
+/* the index card of the training (see components/train/PromptCard.module.css), without its direction label */
+.card {
+  display: flex;
+  flex-direction: column;
+  min-height: 176px;
+  padding: var(--s5);
+  background: var(--surface);
+  border-radius: var(--r-lg);
+  box-shadow: var(--shadow-card);
+  animation: card-in var(--t-base) var(--ease);
+}
+
+/* the "red line" of an index card */
+.rule {
+  width: 32px;
+  height: 2px;
+  margin-bottom: var(--s3);
+  background: var(--accent);
+  transform-origin: left;
+}
+
+.pulse {
+  animation: rule-pulse 520ms var(--ease) 1;
+}
+
+.body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--s2);
+  justify-content: center;
+  padding-top: var(--s3);
+}
+
+.prompt {
+  margin: auto 0;
+  padding-top: var(--s3);
+  color: var(--text);
+  font-weight: 500;
+  font-size: 22px;
+  line-height: 1.3;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+
+.large {
+  font-size: 34px;
+  letter-spacing: -0.01em;
+}
+
+.medium {
+  font-size: 28px;
+}
+
+.small {
+  font-size: 22px;
+}
+
+/* the infinitive in brackets: the second hint of the sentence exercise, shown after the sentence on request */
+.infinitive {
+  color: var(--muted);
+  font-size: 0.8em;
+  font-weight: 400;
+  white-space: nowrap;
+}
+
+.uk {
+  color: var(--muted);
+  font-size: 16px;
+  line-height: 1.4;
+}
+
+.hint {
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+/* stage 0 of the sentence hint: one tappable area, its translation blurred under a sweeping shimmer */
+.hintArea {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--s2);
+  width: 100%;
+  min-height: 44px;
+  padding: var(--s2) var(--s3);
+  overflow: hidden;
+  border: 1px dashed var(--border);
+  border-radius: var(--r-md);
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.hintArea::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(100deg, transparent 35%, rgb(255 255 255 / 0.35) 50%, transparent 65%);
+  transform: translateX(-100%);
+  pointer-events: none;
+  animation: hint-sweep 3.6s ease-in-out infinite;
+}
+
+.blurred {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s1);
+  filter: blur(6px);
+  user-select: none;
+}
+
+.caption {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s1);
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.2;
+}
+
+.icon {
+  flex: none;
+}
+
+/* stage 1 and 2: the translation as plain text */
+.translation {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s1);
+  padding: var(--s1) 0;
+}
+
+/* stage 1: the control that opens the infinitive */
+.verbButton {
+  align-self: flex-start;
+  min-height: 44px;
+  padding: 0 var(--s2);
+  border: 0;
+  background: none;
+  color: var(--link);
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.fadeIn {
+  animation: fade-in var(--t-base) var(--ease);
+}
+
+.hintArea:focus-visible,
+.verbButton:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: var(--r-sm);
+}
+
+/* a sentence with two gaps: a line under the sentence, muted */
+.twoGaps {
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+/* a picture: the SVG draws its own coloured disc, so the tile stays transparent (no white box in dark theme); its alt says what it shows */
+.picture {
+  display: block;
+  align-self: center;
+  width: auto;
+  max-width: 100%;
+  height: auto;
+  max-height: 160px;
+  object-fit: contain;
+  padding: var(--s2);
+  background: transparent;
+  border-radius: var(--r-md);
+}
+
+/* the caption under a picture: asks for the German word */
+.askCaption {
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+/* compact: the keyboard is open */
+.compact {
+  min-height: 0;
+  padding: var(--s4);
+}
+
+.compact .rule {
+  margin-bottom: var(--s2);
+}
+
+.compact .picture {
+  max-height: 112px;
+}
+
+.compact .prompt {
+  margin: 0;
+  padding-top: var(--s2);
+}
+
+@keyframes card-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+@keyframes rule-pulse {
+  40% {
+    opacity: 0.55;
+    transform: scaleX(2);
+  }
+}
+
+@keyframes hint-sweep {
+  0%,
+  20% {
+    transform: translateX(-100%);
+  }
+  70%,
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card {
+    animation-name: card-fade;
+  }
+
+  .pulse {
+    animation-name: rule-blink;
+  }
+
+  /* no sweep: the caption alone says that the hint can be tapped */
+  .hintArea::after {
+    animation: none;
+    display: none;
+  }
+}
+
+@keyframes card-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes rule-blink {
+  40% {
+    opacity: 0.4;
+  }
+}

@@ -1,0 +1,27 @@
+# Caddy obtains and renews a certificate for this host automatically (HTTP-01/TLS-ALPN-01 need ports 80 and 443).
+#
+# The product owns two paths of the domain, and each is registered on its own:
+#   /api/*   backend:  the HTTP API, the health check and the Telegram webhook (/api/tg/webhook)
+#   /web/*   frontend: the web app (Telegram Mini App and browser)
+# Both are served by the `app` container today; to host the frontend elsewhere, change the upstream of `@web` only.
+{$DOMAIN} {
+	encode zstd gzip
+	header Strict-Transport-Security "max-age=31536000"
+
+	@api path /api /api/*
+	handle @api {
+		reverse_proxy app:3000
+	}
+
+	@web path /web /web/*
+	handle @web {
+		reverse_proxy app:3000
+	}
+
+	# Nothing else belongs to the product: the bare domain leads to the web app, any other path does not exist.
+	handle {
+		@root path /
+		redir @root /web/ 302
+		respond 404
+	}
+}

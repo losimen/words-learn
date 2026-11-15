@@ -1,0 +1,14 @@
+.error {
+  padding-top: var(--s6);
+}
+
+.message {
+  max-width: 34em;
+  font-size: 18px;
+  line-height: 1.45;
+}
+
+/* a text button: its label lines up with the message above it */
+.action {
+  margin: var(--s3) 0 0 calc(-1 * var(--s3));
+}

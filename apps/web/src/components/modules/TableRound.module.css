@@ -1,0 +1,77 @@
+.session {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s4);
+}
+
+.compact {
+  gap: var(--s3);
+}
+
+/* the verb of the round: the one word the whole table is about */
+.verb {
+  font-weight: 500;
+  font-size: 28px;
+  line-height: 1.2;
+}
+
+.uk {
+  display: block;
+  color: var(--muted);
+  font-family: var(--font-ui);
+  font-size: 14px;
+}
+
+/* ruled like a notebook: one row per form */
+.rows {
+  display: flex;
+  flex-direction: column;
+  border-top: 1px solid var(--border);
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 72px minmax(0, 1fr);
+  gap: var(--s3);
+  align-items: start;
+  border-bottom: 1px solid var(--border);
+}
+
+.label {
+  padding-top: 14px;
+  color: var(--muted);
+  font-size: 15px;
+  font-weight: 550;
+}
+
+.field {
+  min-width: 0;
+}
+
+.done {
+  padding-top: 14px;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.translation {
+  margin-top: var(--s1);
+  color: var(--text);
+  font-size: 15px;
+  overflow-wrap: normal;
+  word-break: normal;
+}
+
+.expected {
+  margin-top: var(--s1);
+  color: var(--bad);
+  font-size: 16px;
+  overflow-wrap: normal;
+  word-break: normal;
+}
+
+.hint {
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.4;
+}

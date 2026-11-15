@@ -1,0 +1,96 @@
+.screen {
+  min-height: 100%;
+  padding-top: var(--s2);
+}
+
+.session {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s4);
+}
+
+/* the top row of the hub: the sound switch on the right */
+.hubBar {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: calc(-1 * var(--s2));
+}
+
+/* the words block of the hub: its caps label, then the idle view */
+.words {
+  display: flex;
+  flex-direction: column;
+}
+
+/* the stop button on the right; the hide-keyboard button on the left, only while the keyboard is open */
+.header {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  margin-bottom: calc(-1 * var(--s2));
+}
+
+.stop {
+  margin-right: calc(-1 * var(--s3));
+  margin-left: auto;
+}
+
+.hideKeyboard {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-left: -10px;
+  color: var(--muted);
+  border-radius: var(--r-sm);
+  transition: color var(--t-fast) var(--ease);
+  touch-action: manipulation;
+}
+
+.hideKeyboard:active {
+  color: var(--text);
+}
+
+@media (hover: hover) {
+  .hideKeyboard:hover {
+    color: var(--text);
+  }
+}
+
+/* compact: the keyboard is open (about 300–350 px are visible) */
+.compact {
+  padding-top: 0;
+  padding-bottom: var(--s3);
+}
+
+.compact .session {
+  gap: var(--s3);
+}
+
+.compact .header {
+  margin-bottom: calc(-1 * var(--s3));
+}
+
+/* first load: the shape of a card, a line and a button */
+.skeletonCard {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s3);
+  min-height: 176px;
+  padding: var(--s5);
+  background: var(--surface);
+  border-radius: var(--r-lg);
+  box-shadow: var(--shadow-card);
+}
+
+.skeletonWord {
+  margin: auto 0;
+}
+
+.skeletonLine {
+  margin-top: 34px;
+}
+
+.skeletonButton {
+  border-radius: var(--r-md);
+}

@@ -1,0 +1,48 @@
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s4);
+  /* scrolled into view when the keyboard opens: the buttons keep some air above it */
+  scroll-margin-block: var(--s3);
+}
+
+/* One slot under the field, two contents: the helper keys and the two actions while asking, the verdict afterwards. */
+.slot {
+  min-height: 48px;
+}
+
+.ask {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s3);
+}
+
+/* A press on a disabled control would move the focus out of the field and close the keyboard: it goes to the
+   container instead, which keeps the focus where it is. */
+.ask :disabled {
+  pointer-events: none;
+}
+
+.actions {
+  display: flex;
+  gap: var(--s2);
+  align-items: center;
+}
+
+.check {
+  flex: 1;
+}
+
+/* the helper keys of the retype phase sit right under the field, where the eye is */
+.retypeKeys {
+  margin-bottom: var(--s2);
+}
+
+/* compact: the keyboard is open and every row counts */
+.compact {
+  gap: var(--s3);
+}
+
+.compact .ask {
+  gap: var(--s2);
+}

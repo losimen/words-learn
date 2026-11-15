@@ -1,0 +1,27 @@
+.toggle {
+  display: inline-flex;
+  gap: var(--s1);
+  align-items: center;
+  min-height: 36px;
+  padding: 0 var(--s3);
+  color: var(--muted);
+  font-size: 14px;
+  background: var(--surface);
+  border-radius: 999px;
+  transition: color var(--t-fast) var(--ease);
+  touch-action: manipulation;
+}
+
+.toggle:active {
+  color: var(--text);
+}
+
+@media (hover: hover) {
+  .toggle:hover {
+    color: var(--text);
+  }
+}
+
+.label {
+  white-space: nowrap;
+}

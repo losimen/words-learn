@@ -1,0 +1,121 @@
+/* The overlay is as tall as what is visible, so the sheet rests on the keyboard, not under it. */
+.overlay {
+  position: fixed;
+  top: 0;
+  right: 0;
+  left: 0;
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  height: var(--app-height, 100dvh);
+}
+
+.backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgb(0 0 0 / 0.4);
+  animation: sheet-fade var(--t-base) var(--ease);
+}
+
+.sheet {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 560px;
+  max-height: calc(100% - var(--s5));
+  padding-bottom: max(env(safe-area-inset-bottom), var(--tg-safe-area-inset-bottom, 0px));
+  background: var(--surface);
+  border-radius: var(--r-lg) var(--r-lg) 0 0;
+  outline: none;
+  animation: sheet-in var(--t-base) var(--ease);
+}
+
+.grabber {
+  flex: none;
+  width: 36px;
+  height: 4px;
+  margin: var(--s2) auto 0;
+  background: var(--border);
+  border-radius: 2px;
+}
+
+.header {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 44px;
+  padding: 0 var(--s1) 0 var(--s4);
+}
+
+.close {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  color: var(--muted);
+  border-radius: var(--r-sm);
+  transition: color var(--t-fast) var(--ease);
+  touch-action: manipulation;
+}
+
+.close:active {
+  color: var(--text);
+}
+
+@media (hover: hover) {
+  .close:hover {
+    color: var(--text);
+  }
+}
+
+.body {
+  min-height: 0;
+  padding: var(--s2) var(--s4) var(--s5);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+@media (min-width: 640px) {
+  .overlay {
+    justify-content: center;
+  }
+
+  .sheet {
+    max-width: 480px;
+    padding-bottom: 0;
+    border-radius: var(--r-lg);
+    box-shadow: var(--shadow-card);
+  }
+
+  .grabber {
+    display: none;
+  }
+
+  .header {
+    padding-top: var(--s2);
+  }
+}
+
+@keyframes sheet-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes sheet-in {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sheet {
+    animation-name: sheet-fade;
+  }
+}

@@ -1,0 +1,17 @@
+.progress {
+  color: var(--muted);
+  font-size: 16px;
+}
+
+.actions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s2);
+  margin-top: var(--s3);
+}
+
+.notice {
+  margin-top: var(--s3);
+  color: var(--muted);
+  font-size: 15px;
+}

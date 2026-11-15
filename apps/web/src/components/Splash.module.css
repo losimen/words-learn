@@ -1,0 +1,15 @@
+.splash {
+  padding-top: var(--s7);
+}
+
+.label {
+  margin-top: var(--s3);
+  color: var(--muted);
+  animation: splash-wait 1.2s ease-in-out infinite alternate;
+}
+
+@keyframes splash-wait {
+  to {
+    opacity: 0.45;
+  }
+}

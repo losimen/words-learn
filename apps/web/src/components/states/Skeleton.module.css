@@ -1,0 +1,18 @@
+.block {
+  display: block;
+  width: 100%;
+  height: 16px;
+  background: color-mix(in srgb, var(--muted) 16%, transparent);
+  border-radius: 6px;
+  animation: skeleton-breathe 1.2s ease-in-out infinite alternate;
+}
+
+@keyframes skeleton-breathe {
+  from {
+    opacity: 1;
+  }
+
+  to {
+    opacity: 0.45;
+  }
+}

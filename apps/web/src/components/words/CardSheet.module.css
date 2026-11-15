@@ -1,0 +1,47 @@
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s4);
+  padding-top: var(--s2);
+}
+
+.note {
+  color: var(--bad);
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+/* the level of each direction: two ledger lines (the line of the field above them is their top rule) */
+.facts {
+  margin-top: calc(-1 * var(--s2));
+}
+
+.fact {
+  display: flex;
+  gap: var(--s3);
+  align-items: center;
+  justify-content: space-between;
+  min-height: 44px;
+  border-bottom: 1px solid var(--border);
+}
+
+.level {
+  display: flex;
+  gap: var(--s2);
+  align-items: center;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.added {
+  margin-top: calc(-1 * var(--s2));
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.actions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s1);
+  margin-top: var(--s2);
+}

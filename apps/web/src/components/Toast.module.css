@@ -1,0 +1,110 @@
+.anchor {
+  position: relative;
+  z-index: 60;
+  flex: none;
+  height: 0;
+  pointer-events: none;
+}
+
+.fixed {
+  position: fixed;
+  inset: auto 0 max(env(safe-area-inset-bottom), var(--tg-safe-area-inset-bottom, 0px)) 0;
+}
+
+/* a sheet or a dialog is open: the toast leaves the bottom of the screen to it and sits at the top */
+.lifted {
+  position: fixed;
+  inset: max(env(safe-area-inset-top), var(--tg-safe-area-inset-top, 0px)) 0 auto 0;
+}
+
+/* An inverted chip: ink on paper becomes paper on ink. */
+.toast {
+  position: absolute;
+  right: var(--s4);
+  bottom: var(--s3);
+  left: var(--s4);
+  display: flex;
+  gap: var(--s4);
+  align-items: center;
+  justify-content: space-between;
+  max-width: 528px;
+  margin: 0 auto;
+  padding: var(--s3) var(--s4);
+  color: var(--bg);
+  font-size: 14px;
+  line-height: 1.4;
+  background: var(--text);
+  border-radius: var(--r-sm);
+  pointer-events: auto;
+  animation: toast-in var(--t-base) var(--ease);
+}
+
+.lifted .toast {
+  top: var(--s3);
+  bottom: auto;
+  animation-name: toast-down;
+}
+
+/* a card side may be a 300-character sentence: the chip stays a chip (the list shows the whole text) */
+.message {
+  display: -webkit-box;
+  min-width: 0;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+  line-clamp: 4;
+}
+
+.action {
+  flex: none;
+  min-height: 44px;
+  margin: -12px -8px -12px 0;
+  padding: 0 var(--s2);
+  color: inherit;
+  font-weight: 550;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.action:focus-visible {
+  outline-color: var(--bg);
+  outline-offset: -4px;
+}
+
+.action:active {
+  opacity: 0.6;
+}
+
+@media (hover: hover) {
+  .action:hover {
+    text-decoration-thickness: 2px;
+  }
+}
+
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+@keyframes toast-down {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .toast,
+  .lifted .toast {
+    animation-name: toast-fade;
+  }
+}
+
+@keyframes toast-fade {
+  from {
+    opacity: 0;
+  }
+}

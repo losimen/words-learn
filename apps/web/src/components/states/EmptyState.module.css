@@ -1,0 +1,22 @@
+.empty {
+  padding-top: var(--s6);
+}
+
+.title {
+  font-weight: 500;
+  font-size: 28px;
+  line-height: 1.2;
+  text-wrap: balance;
+}
+
+.body {
+  max-width: 34em;
+  margin-top: var(--s3);
+  color: var(--muted);
+  font-size: 18px;
+  line-height: 1.45;
+}
+
+.action {
+  margin-top: var(--s5);
+}

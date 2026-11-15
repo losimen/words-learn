@@ -1,0 +1,127 @@
+.field {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.label {
+  display: block;
+}
+
+/* The line is the field: muted at rest (a control boundary needs 3 : 1), accent while typing. */
+.line {
+  display: flex;
+  gap: var(--s2);
+  align-items: center;
+  border-bottom: 2px solid var(--muted);
+  transition: border-color var(--t-fast) var(--ease);
+}
+
+.line:focus-within {
+  border-bottom-color: var(--accent);
+}
+
+.control {
+  flex: 1;
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  padding: 12px 0;
+  color: var(--text);
+  font: 400 20px/1.3 var(--font-ui);
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  outline: none;
+  appearance: none;
+  caret-color: var(--accent);
+  transition: color var(--t-fast) var(--ease);
+}
+
+.control::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
+
+/* A page of a ruled notebook: one hairline per line of text, scrolling with it. */
+.ruled {
+  display: block;
+  margin-top: var(--s1);
+  padding: 0;
+  font-size: 16px;
+  line-height: 32px;
+  background-image: linear-gradient(to bottom, transparent 31px, var(--border) 31px);
+  background-size: 100% 32px;
+  background-attachment: local;
+  resize: none;
+}
+
+/* tones: the verdict tints the answer and its line */
+.ok,
+.ok:focus-within {
+  border-bottom-color: var(--ok);
+}
+
+.ok .control {
+  color: var(--ok);
+}
+
+.warn,
+.warn:focus-within {
+  border-bottom-color: var(--warn);
+}
+
+.warn .control {
+  color: var(--warn);
+}
+
+.bad,
+.bad:focus-within {
+  border-bottom-color: var(--bad);
+}
+
+.bad .control {
+  color: var(--bad);
+}
+
+.muted .control {
+  color: var(--muted);
+}
+
+.note {
+  margin-top: var(--s2);
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.error {
+  color: var(--bad);
+}
+
+/* wrong answer: ±6 px, three cycles, 280 ms */
+.shake {
+  animation: field-shake 93ms ease-in-out 3;
+}
+
+@keyframes field-shake {
+  25% {
+    transform: translateX(-6px);
+  }
+
+  75% {
+    transform: translateX(6px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shake {
+    animation: field-blink 280ms ease-in-out 1;
+  }
+}
+
+@keyframes field-blink {
+  50% {
+    opacity: 0.45;
+  }
+}

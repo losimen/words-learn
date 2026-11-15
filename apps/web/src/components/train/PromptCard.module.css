@@ -1,0 +1,135 @@
+.wrap {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s3);
+}
+
+/* the practice notice sits above the card */
+.chip {
+  align-self: flex-start;
+  padding: 6px var(--s3);
+  font-size: 14px;
+  line-height: 1.4;
+  background: var(--accent-soft);
+  border-radius: var(--r-sm);
+}
+
+.card {
+  display: flex;
+  min-height: 176px;
+  padding: var(--s5);
+  background: var(--surface);
+  border-radius: var(--r-lg);
+  box-shadow: var(--shadow-card);
+}
+
+.content {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  animation: card-in var(--t-base) var(--ease);
+}
+
+/* the "red line" of an index card */
+.rule {
+  width: 32px;
+  height: 2px;
+  margin-bottom: var(--s3);
+  background: var(--accent);
+  transform-origin: left;
+}
+
+.pulse {
+  animation: rule-pulse 520ms var(--ease) 1;
+}
+
+/* the word is the hero: centred in what is left of the card */
+.prompt {
+  margin: auto 0;
+  padding-top: var(--s4);
+  color: var(--text);
+  font-weight: 500;
+  font-size: 22px;
+  line-height: 1.25;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+
+.large {
+  font-size: 36px;
+  letter-spacing: -0.01em;
+}
+
+.medium {
+  font-size: 28px;
+}
+
+.small {
+  font-size: 22px;
+}
+
+/* compact: the keyboard is open */
+.compact {
+  min-height: 0;
+  padding: var(--s4);
+}
+
+.compact .rule {
+  margin-bottom: var(--s2);
+}
+
+.compact .prompt {
+  margin: 0;
+  padding-top: var(--s2);
+}
+
+.expand {
+  display: block;
+  width: 100%;
+  text-align: left;
+}
+
+.clamp {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+}
+
+@keyframes card-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+@keyframes rule-pulse {
+  40% {
+    opacity: 0.55;
+    transform: scaleX(2);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .content {
+    animation-name: card-fade;
+  }
+
+  .pulse {
+    animation-name: rule-blink;
+  }
+}
+
+@keyframes card-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes rule-blink {
+  40% {
+    opacity: 0.4;
+  }
+}

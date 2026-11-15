@@ -1,0 +1,127 @@
+.back {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--link);
+  font-size: 16px;
+  text-decoration: none;
+  touch-action: manipulation;
+}
+
+.heading {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s1);
+  margin-top: var(--s2);
+}
+
+.subtitle {
+  color: var(--muted);
+  font-family: var(--font-word);
+  font-size: 17px;
+  line-height: 1.4;
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s3);
+  margin-top: var(--s6);
+}
+
+.exercises {
+  border-top: 1px solid var(--border);
+}
+
+/* a ruled row, as the word list: the title and what it asks, the count and a chevron on the right */
+.exercise {
+  position: relative;
+  display: flex;
+  gap: var(--s3);
+  align-items: center;
+  width: 100%;
+  min-height: 56px;
+  padding: var(--s3) var(--s2) var(--s3) 0;
+  text-align: left;
+  border-bottom: 1px solid var(--border);
+  transition: background-color var(--t-fast) var(--ease);
+  touch-action: manipulation;
+}
+
+.exercise:active:not(:disabled) {
+  background: var(--accent-soft);
+}
+
+.exercise:disabled {
+  opacity: 0.6;
+}
+
+@media (hover: hover) {
+  .exercise:hover:not(:disabled) {
+    background: var(--accent-soft);
+  }
+}
+
+.texts {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.exerciseTitle {
+  font-size: 18px;
+  line-height: 1.3;
+}
+
+.exerciseDescription {
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.figure {
+  color: var(--muted);
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.chevron {
+  color: var(--muted);
+  font-size: 22px;
+  line-height: 1;
+}
+
+.weak {
+  border-top: 1px solid var(--border);
+}
+
+.weakRow {
+  display: flex;
+  gap: var(--s3);
+  align-items: baseline;
+  justify-content: space-between;
+  min-height: 44px;
+  padding: var(--s2) 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.weakForm {
+  font-size: 18px;
+}
+
+.weakWrong {
+  color: var(--bad);
+  font-size: 14px;
+  white-space: nowrap;
+}
+
+.skeletonBack {
+  margin-bottom: var(--s4);
+}
+
+.skeletonTable {
+  margin-top: var(--s6);
+}

@@ -1,0 +1,194 @@
+/* the imperative prompts; theme tokens only (the sticky note keeps its paper colour in both schemes) */
+.body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--s2);
+  justify-content: center;
+  padding-top: var(--s2);
+}
+
+.scene {
+  display: block;
+  align-self: center;
+  width: 100%;
+  max-width: 280px;
+  height: auto;
+  border-radius: var(--r-md);
+}
+
+.who {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.say {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2);
+  align-items: baseline;
+}
+
+.sayLabel {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+/* the Ukrainian command as a speech bubble */
+.bubble {
+  padding: var(--s1) var(--s3);
+  color: var(--text);
+  font-size: 20px;
+  background: var(--accent-soft);
+  border-radius: var(--r-md) var(--r-md) var(--r-md) 2px;
+}
+
+.statement {
+  color: var(--text);
+  font-size: 24px;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.particle {
+  align-self: flex-start;
+  padding: 2px var(--s2);
+  color: var(--accent);
+  font-weight: 600;
+  border: 1px solid var(--accent);
+  border-radius: 999px;
+}
+
+.cue {
+  color: var(--text);
+  font-size: 24px;
+}
+
+.cueUk {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+/* «Три форми»: three columns, one per person; a card of four cells takes two (cellsFour), «meinem» does not fit four */
+.cells {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--s2);
+}
+
+.cellsFour {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.cell {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s1);
+  min-height: 72px;
+  padding: var(--s2);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+}
+
+.person {
+  display: inline-flex;
+  gap: var(--s1);
+  align-items: center;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.personIcon {
+  flex: none;
+}
+
+.cellAnswer {
+  color: var(--text);
+  font-size: 15px;
+  overflow-wrap: anywhere;
+}
+
+.done {
+  background: var(--ok-soft);
+  border-color: var(--ok);
+}
+
+.current {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--accent-soft);
+}
+
+/* «Записка»: a yellow sticky note */
+.note {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s2);
+  padding: var(--s3) var(--s4);
+  color: #2a2618;
+  font-size: 16px;
+  line-height: 1.5;
+  background: #fff3a6;
+  border-radius: 4px;
+  box-shadow: 0 10px 18px -14px rgb(0 0 0 / 0.5);
+  transform: rotate(-0.6deg);
+}
+
+.greeting,
+.signature {
+  font-weight: 650;
+}
+
+.signature {
+  align-self: flex-end;
+}
+
+.filled {
+  color: #1f5f3b;
+}
+
+.gap {
+  color: #6b5f2a;
+  white-space: nowrap;
+}
+
+.gapCurrent {
+  padding: 0 var(--s1);
+  color: #2a2618;
+  font-weight: 650;
+  background: rgb(31 95 91 / 0.18);
+  border-radius: 4px;
+  outline: 2px solid #1f5f5b;
+}
+
+/* «Збери наказ»: tiles as chips */
+.tiles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2);
+}
+
+.tile {
+  min-height: 40px;
+  padding: 0 var(--s3);
+  color: var(--text);
+  font-family: var(--font-word);
+  font-size: 17px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+  box-shadow: 0 1px 0 var(--border);
+}
+
+.tile:active {
+  transform: translateY(1px);
+}
+
+.tile:disabled {
+  cursor: default;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .note {
+    transform: none;
+  }
+}

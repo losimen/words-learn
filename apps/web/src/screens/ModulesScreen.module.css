@@ -1,0 +1,7 @@
+.list {
+  margin-top: var(--s4);
+}
+
+.skeleton {
+  border-radius: var(--r-lg);
+}

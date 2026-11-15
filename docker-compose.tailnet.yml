@@ -1,0 +1,39 @@
+name: words
+
+# Production behind a reverse proxy that reaches this machine over Tailscale (the proxy terminates HTTPS for
+# $DOMAIN and forwards /api and /web here). The app port is published on the Tailscale address only, never on
+# all interfaces, so nothing but the tailnet (and the proxy on it) can reach the app directly.
+#
+#   docker compose -f docker-compose.tailnet.yml up -d --build
+#
+# .env next to this file: BOT_TOKEN, DOMAIN, BIND_IP (this machine's Tailscale IPv4), optional APP_PORT.
+# The database lives in ./data (bind mount), next to the sources.
+
+services:
+  app:
+    build: .
+    image: words-learn:latest
+    restart: unless-stopped
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      NODE_ENV: production
+      HOST: 0.0.0.0
+      PORT: "3000"
+      WEB_DIST: /app/web
+      DATABASE_PATH: /data/words.db
+      BOT_TOKEN: ${BOT_TOKEN:-}
+      PUBLIC_URL: https://${DOMAIN:?Set DOMAIN in .env to the public host name, e.g. words.example.com}
+      BOT_MODE: ${BOT_MODE:-auto}
+      TRUST_PROXY: "true"
+    ports:
+      - "${BIND_IP:?Set BIND_IP in .env to this machine's Tailscale IPv4}:${APP_PORT:-38417}:3000"
+    volumes:
+      - ./data:/data
+    stop_grace_period: 20s
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "5"

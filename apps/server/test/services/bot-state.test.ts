@@ -1,4 +1,4 @@
-import { PENDING_TTL_MS } from '@words/core';
+import { PENDING_TTL_MS, RECORD_TTL_MS } from '@words/core';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { createHarness, seedUser, TEST_NOW } from '../helpers/harness';
 import type { Harness } from '../helpers/harness';
@@ -13,6 +13,7 @@ const DEFAULTS = {
   promptFirstMessageId: null,
   grammarItemId: null,
   grammarMessageId: null,
+  recording: false,
 };
 
 describe('botState', () => {
@@ -135,6 +136,7 @@ describe('botState', () => {
         promptMessageId: 10,
         promptQuestionId: 'q1',
         promptFirstMessageId: 10,
+        recording: false,
       });
     });
   });
@@ -191,6 +193,93 @@ describe('botState', () => {
     });
   });
 
+  describe('record mode', () => {
+    it('startRecording turns it on for RECORD_TTL_MS with an empty count', () => {
+      botState().startRecording(7);
+      expect(botState().get(7)).toMatchObject({ recording: true, pending: null });
+      expect(h.db.prepare('SELECT record_until, record_count FROM bot_state WHERE user_id = 7').get()).toEqual({
+        record_until: TEST_NOW + RECORD_TTL_MS,
+        record_count: 0,
+      });
+    });
+
+    it('recordAdded adds to the count and extends the expiry, also with 0', () => {
+      botState().startRecording(7);
+      h.clock.advance(MINUTE);
+      botState().recordAdded(7, 2);
+      h.clock.advance(MINUTE);
+      botState().recordAdded(7, 0);
+      h.clock.advance(MINUTE);
+      botState().recordAdded(7, 1);
+      expect(h.db.prepare('SELECT record_until, record_count FROM bot_state WHERE user_id = 7').get()).toEqual({
+        record_until: TEST_NOW + 3 * MINUTE + RECORD_TTL_MS,
+        record_count: 3,
+      });
+    });
+
+    it('the mode is off after RECORD_TTL_MS without a recorded message', () => {
+      botState().startRecording(7);
+      h.clock.advance(RECORD_TTL_MS - 1);
+      expect(botState().get(7).recording).toBe(true);
+      h.clock.advance(1);
+      expect(botState().get(7).recording).toBe(false);
+    });
+
+    it('stopRecording returns the count and turns the mode off; a second stop returns null', () => {
+      botState().startRecording(7);
+      botState().recordAdded(7, 2);
+      expect(botState().stopRecording(7)).toBe(2);
+      expect(botState().get(7).recording).toBe(false);
+      expect(botState().stopRecording(7)).toBeNull();
+    });
+
+    it('stopRecording of an expired mode returns null and changes nothing', () => {
+      botState().startRecording(7);
+      botState().recordAdded(7, 4);
+      h.clock.advance(RECORD_TTL_MS);
+      expect(botState().stopRecording(7)).toBeNull();
+      expect(h.db.prepare('SELECT record_count FROM bot_state WHERE user_id = 7').get()).toEqual({ record_count: 4 });
+    });
+
+    it('stopRecording without a row returns null and creates nothing', () => {
+      expect(botState().stopRecording(8)).toBeNull();
+      expect(rowCount(h, 'bot_state')).toBe(0);
+    });
+
+    it('a new start resets the count', () => {
+      botState().startRecording(7);
+      botState().recordAdded(7, 5);
+      botState().stopRecording(7);
+      botState().startRecording(7);
+      expect(botState().get(7).recording).toBe(true);
+      expect(botState().stopRecording(7)).toBe(0);
+    });
+
+    it('recordAdded creates the row for a user without one', () => {
+      botState().recordAdded(8, 1);
+      expect(botState().get(8).recording).toBe(true);
+      expect(botState().stopRecording(8)).toBe(1);
+    });
+
+    it('does not touch the pending step or the training prompt', () => {
+      botState().setPending(7, { kind: 'search_query', messageId: 5 });
+      botState().setPrompt(7, 10, 'q1');
+      botState().startRecording(7);
+      botState().stopRecording(7);
+      expect(botState().get(7)).toMatchObject({
+        pending: { kind: 'search_query', messageId: 5, expiresAt: TEST_NOW + 10 * MINUTE },
+        promptMessageId: 10,
+        promptQuestionId: 'q1',
+      });
+    });
+
+    it('writers for a user that does not exist are not_found', () => {
+      expectAppError(() => botState().startRecording(404), 'not_found');
+      expectAppError(() => botState().recordAdded(404, 1), 'not_found');
+      expect(rowCount(h, 'bot_state')).toBe(0);
+    });
+  });
+
   it('rows are per user', () => {
     botState().setPending(7, { kind: 'edit_native', cardId: 1, messageId: 2 });
     botState().setList(7, { ctx: 'aaaaaa', query: 'x', offset: 8 });
@@ -209,6 +298,7 @@ describe('botState', () => {
       promptMessageId: 10,
       promptQuestionId: 'q1',
       promptFirstMessageId: 10,
+      recording: false,
     });
     expect(rowCount(h, 'bot_state')).toBe(2);
   });

@@ -4,12 +4,11 @@
 import { GrammyError } from 'grammy';
 import type { Api, Bot } from 'grammy';
 import type { BotCommand, MenuButton } from 'grammy/types';
-import { WEB_BASE_PATH } from '../config';
 import type { AppConfig } from '../config';
 import type { Logger } from '../contracts';
 import type { BotContext } from './context';
 import { logBotError } from './log';
-import { BOT_DESCRIPTION, BOT_SHORT_DESCRIPTION, COMMANDS, MENU_BUTTON_TEXT } from './messages';
+import { BOT_SHORT_DESCRIPTION, botDescription, commandsFor, MENU_BUTTON_TEXT } from './messages';
 
 /** The update kinds the bot asks Telegram for, in polling and in webhook mode. */
 export const ALLOWED_UPDATES = ['message', 'edited_message', 'callback_query', 'my_chat_member'] as const;
@@ -34,7 +33,7 @@ function sameCommands(current: readonly BotCommand[], wanted: readonly BotComman
 /** The Mini App button with a public HTTPS URL; otherwise the plain command list (this also removes a stale button). */
 function wantedMenuButton(config: AppConfig): MenuButton {
   return config.publicUrlIsHttps
-    ? { type: 'web_app', text: MENU_BUTTON_TEXT, web_app: { url: `${config.publicUrl}${WEB_BASE_PATH}` } }
+    ? { type: 'web_app', text: MENU_BUTTON_TEXT, web_app: { url: `${config.publicUrl}${config.webBasePath}` } }
     : { type: 'commands' };
 }
 
@@ -48,7 +47,8 @@ function runners(api: Api, config: AppConfig): Record<SetupStep, () => Promise<v
   return {
     async commands() {
       const current = await api.getMyCommands(PRIVATE_CHATS);
-      if (!sameCommands(current, COMMANDS)) await api.setMyCommands(COMMANDS, PRIVATE_CHATS);
+      const wanted = commandsFor(config.grammar);
+      if (!sameCommands(current, wanted)) await api.setMyCommands(wanted, PRIVATE_CHATS);
     },
     // No chat_id: the default button of all private chats.
     async menu_button() {
@@ -62,7 +62,8 @@ function runners(api: Api, config: AppConfig): Record<SetupStep, () => Promise<v
     },
     async description() {
       const current = await api.getMyDescription();
-      if (current.description !== BOT_DESCRIPTION) await api.setMyDescription(BOT_DESCRIPTION);
+      const wanted = botDescription(config.foreignLang);
+      if (current.description !== wanted) await api.setMyDescription(wanted);
     },
   };
 }

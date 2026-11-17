@@ -33,9 +33,12 @@ describe('test harness', () => {
       logLevel: 'silent',
       webDist: null,
       trustProxy: false,
+      foreignLang: 'de',
+      grammar: true,
+      webBasePath: '/web/',
     });
     expect(h.db.memory).toBe(true);
-    expect(h.db.pragma('user_version', { simple: true })).toBe(7);
+    expect(h.db.pragma('user_version', { simple: true })).toBe(8);
     h.close();
     expect(h.db.open).toBe(false);
   });

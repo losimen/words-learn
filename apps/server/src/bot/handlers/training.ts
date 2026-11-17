@@ -25,6 +25,8 @@ export interface TrainingFlow {
   accept(ctx: BotContext, questionId: string, pressedId: number): Promise<Toast>;
   /** `/stop` (no `pressedId`) and the stop button. */
   stop(ctx: BotContext, pressedId?: number): Promise<Toast | undefined>;
+  /** Ends a running session without its summary (the record mode starts): the prompt loses its buttons. No session = nothing. */
+  endSilently(ctx: BotContext): Promise<void>;
   /**
    * A pending input starts: no training prompt may keep its buttons while it is active.
    * Resolves true while a session is asking (the pending prompt must then be a new message at the bottom of the chat).
@@ -90,7 +92,7 @@ export function createTrainingFlow({ services, logger }: BotDeps): TrainingFlow 
     }
     const state = training.start(ctx.user.id, 'bot');
     if (state.status === 'idle') {
-      await send(ctx, M.trainNoCards);
+      await send(ctx, M.trainNoCardsFor(ctx.user.foreignLang));
       return;
     }
     await sendPrompt(ctx, `${M.trainIntro(state.counts)}\n\n${M.prompt(state.question, ctx.user)}`, state.question);
@@ -123,7 +125,7 @@ export function createTrainingFlow({ services, logger }: BotDeps): TrainingFlow 
       if (error.code === 'stale_question') {
         // …unless it was the user's last card: there is no question to show, and a text must never stay without a reply.
         if (!sessionActive(ctx)) {
-          await send(ctx, M.trainNoCards);
+          await send(ctx, M.trainNoCardsFor(ctx.user.foreignLang));
           await forgetPrompt(ctx);
         }
         return;
@@ -232,5 +234,11 @@ export function createTrainingFlow({ services, logger }: BotDeps): TrainingFlow 
     await sendPrompt(ctx, notice + M.prompt(question, ctx.user), question);
   }
 
-  return { sessionActive, train, answer, reveal, accept, stop, releasePrompt, sync };
+  async function endSilently(ctx: BotContext): Promise<void> {
+    if (!sessionActive(ctx)) return;
+    training.stop(ctx.user.id, 'bot');
+    await forgetPrompt(ctx);
+  }
+
+  return { sessionActive, train, answer, reveal, accept, stop, endSilently, releasePrompt, sync };
 }

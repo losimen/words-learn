@@ -14,6 +14,10 @@ database: whatever you can do in one of them you can do in the other, and both s
 
 One Node process serves the HTTP API, the bot and the built web app; the data is a single SQLite file.
 
+**Two languages, one process.** German is the main tenant; an English tenant (its own bot `BOT_TOKEN_EN` and database,
+words only, no grammar modules) lives inside the same two paths at `/web/en/` and `/api/en/` — the HTTP server hands
+those requests to the English app with the `/en` cut off (`mountTarget` in `apps/server/src/http/app.ts`).
+
 **One domain, two paths.** The product never uses the root of its domain. Each half is registered under its own path:
 
 | Path | What | Served by |
@@ -221,6 +225,9 @@ prints every problem at once and the process exits with code 1.
 | Variable | Default | Meaning |
 |---|---|---|
 | `BOT_TOKEN` | *(unset)* | Telegram bot token from @BotFather. Unset or blank → the bot is disabled (a warning is logged) and everything else works. |
+| `BOT_TOKEN_EN` | *(unset)* | Token of the **English** bot. The same process serves a second tenant for learning English: web app at `<PUBLIC_URL>/web/en/`, API and webhook under `<PUBLIC_URL>/api/en/…`, its own database, no grammar modules. Unset → the English bot is disabled, `/web/en/` still answers. Must differ from `BOT_TOKEN`. |
+| `DATABASE_PATH_EN` | `DATABASE_PATH` with `-en` before `.db` | SQLite file of the English tenant (Docker: `/data/words-en.db`). |
+| `WEBHOOK_SECRET_EN` | derived from `BOT_TOKEN_EN` | Like `WEBHOOK_SECRET`, for the English bot. |
 | `DOMAIN` | – | **Compose only**: the public host name. `docker-compose.yml` turns it into `PUBLIC_URL=https://$DOMAIN` and into Caddy's site address. Its DNS A record (IPv4) must point at the server. |
 | `NODE_ENV` | `development` | `development` \| `production` \| `test`. `production` forbids `DEV_AUTH`. The Docker image, both compose files and `pnpm start` set `production`. |
 | `HOST` | `127.0.0.1`; `0.0.0.0` in production | Listen address. Pinned to `0.0.0.0` by both compose files. |

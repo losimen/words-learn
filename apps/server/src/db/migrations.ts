@@ -282,4 +282,12 @@ CREATE TABLE grammar_settings (
   PRIMARY KEY (user_id, topic)
 ) STRICT, WITHOUT ROWID;
 `,
+  // 8 - the record mode (режим запису): the user sends words for a while, every text is a card. On while record_until is
+  // later than now; record_count = the cards added since it started.
+  `
+-- Migration 8: the record mode of the bot. Same conventions as above.
+
+ALTER TABLE bot_state ADD COLUMN record_until INTEGER;
+ALTER TABLE bot_state ADD COLUMN record_count INTEGER NOT NULL DEFAULT 0;
+`,
 ];

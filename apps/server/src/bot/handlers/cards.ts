@@ -68,7 +68,7 @@ export interface CardFlows {
   cancelOwnMessage(ctx: BotContext, pressedId: number): Promise<void>;
 }
 
-export function createCardFlows({ services }: BotDeps, training: TrainingFlow): CardFlows {
+export function createCardFlows({ services, config }: BotDeps, training: TrainingFlow): CardFlows {
   const { cards, botState } = services;
 
   /** The user's card, or null when it does not exist (also when it belongs to somebody else). */
@@ -130,7 +130,7 @@ export function createCardFlows({ services }: BotDeps, training: TrainingFlow): 
       page = cards.list(uid, { query: view.query, offset, limit: PAGE });
     }
     const keyboard = page.total === 0 ? kb.emptyList(page.query !== '') : kb.list(page, view.ctx, PAGE);
-    return { text: M.list(page, PAGE), extra: { reply_markup: keyboard } };
+    return { text: M.list(page, PAGE, config.foreignLang), extra: { reply_markup: keyboard } };
   }
 
   async function showView(ctx: BotContext, view: BotListView, pressedId: number): Promise<void> {

@@ -1,5 +1,6 @@
-// Slash commands: /start /help /add /train /modules /stop /words /find /mode /stats /app /undo /cancel /logout.
-// Every command first deals with a pending input (an expired one is cleared silently, an active one is cancelled).
+// Slash commands: /start /help /add /record /train /modules /stop /words /find /mode /stats /app /undo /cancel /logout.
+// /remember is a hidden alias of /record. Every command first deals with a pending input (an expired one is cleared
+// silently, an active one is cancelled).
 import { Composer } from 'grammy';
 import type { CommandContext } from 'grammy';
 import type { BotDeps } from '../../contracts';
@@ -9,6 +10,7 @@ import { M } from '../messages';
 import { send } from '../telegram';
 import type { CardFlows } from './cards';
 import type { GrammarFlow } from './grammar';
+import type { RecordFlow } from './record';
 import type { TrainingFlow } from './training';
 
 /** The deep-link payload of `/start web` (the web landing page links to it): behaves exactly as /app. */
@@ -16,7 +18,7 @@ const START_PAYLOAD_WEB = 'web';
 
 type CommandHandler = (ctx: CommandContext<BotContext>, cancelledPending: boolean) => Promise<unknown>;
 
-export function createCommands(deps: BotDeps, training: TrainingFlow, cards: CardFlows, grammar: GrammarFlow): Composer<BotContext> {
+export function createCommands(deps: BotDeps, training: TrainingFlow, cards: CardFlows, grammar: GrammarFlow, record: RecordFlow): Composer<BotContext> {
   const { config, services } = deps;
   const composer = new Composer<BotContext>();
 
@@ -35,18 +37,39 @@ export function createCommands(deps: BotDeps, training: TrainingFlow, cards: Car
 
   command('start', async (ctx) => {
     if (ctx.match.trim() === START_PAYLOAD_WEB) await app(ctx);
-    else await send(ctx, M.start(ctx.user.firstName), { reply_markup: kb.welcome(config) });
+    else await send(ctx, M.start(ctx.user.firstName, ctx.user.foreignLang), { reply_markup: kb.welcome(config) });
   });
 
-  command('help', (ctx) => send(ctx, M.help()));
+  command('help', (ctx) => send(ctx, M.help(ctx.user.foreignLang)));
 
-  command('add', (ctx) => send(ctx, M.addHowTo()));
+  command('add', (ctx) => send(ctx, M.addHowTo(ctx.user.foreignLang)));
 
-  command('train', (ctx) => training.train(ctx));
+  command('record', (ctx) => record.start(ctx));
 
-  command('modules', (ctx) => grammar.list(ctx));
+  // A hidden alias: not in the command list, but it works like /record.
+  command('remember', (ctx) => record.start(ctx));
 
-  command('stop', (ctx) => training.stop(ctx));
+  command('train', async (ctx) => {
+    await record.endSilently(ctx);
+    await training.train(ctx);
+  });
+
+  // Only where the grammar modules exist (the German tenant); elsewhere /modules is an unknown command.
+  if (config.grammar) {
+    command('modules', async (ctx) => {
+      await record.endSilently(ctx);
+      await grammar.list(ctx);
+    });
+  }
+
+  command('stop', async (ctx) => {
+    // In the record mode /stop ends it; a training session that runs too ends as before.
+    if (await record.stop(ctx)) {
+      if (training.sessionActive(ctx)) await training.stop(ctx);
+      return;
+    }
+    await training.stop(ctx);
+  });
 
   command('words', (ctx) => cards.openList(ctx, ''));
 
@@ -71,9 +94,10 @@ export function createCommands(deps: BotDeps, training: TrainingFlow, cards: Car
 
   command('undo', (ctx) => cards.undoLast(ctx));
 
-  command('cancel', (ctx, cancelledPending) =>
-    send(ctx, cancelledPending ? M.cancelled : M.nothingToCancel(training.sessionActive(ctx))),
-  );
+  command('cancel', async (ctx, cancelledPending) => {
+    if (await record.stop(ctx)) return;
+    await send(ctx, cancelledPending ? M.cancelled : M.nothingToCancel(training.sessionActive(ctx)));
+  });
 
   command('logout', (ctx) => send(ctx, M.loggedOutEverywhere(services.auth.revokeAll(ctx.user.id))));
 

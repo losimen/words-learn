@@ -67,3 +67,5 @@ export const MAX_SESSIONS_PER_USER = 10;
 // ── bot ──
 /** A pending "send me the text" step expires after this long. */
 export const PENDING_TTL_MS = 10 * 60_000;
+/** The record mode (режим запису) ends after this long without a recorded message. */
+export const RECORD_TTL_MS = 6 * 3_600_000;

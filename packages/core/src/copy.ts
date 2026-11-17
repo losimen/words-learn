@@ -41,6 +41,7 @@ interface LangCopy {
 }
 const LANGS: Readonly<Record<string, LangCopy>> = {
   de: { name: 'німецька', instrumental: 'німецькою', flag: '🇩🇪' },
+  en: { name: 'англійська', instrumental: 'англійською', flag: '🇬🇧' },
   uk: { name: 'українська', instrumental: 'українською', flag: '🇺🇦' },
 };
 
@@ -204,6 +205,16 @@ export const ADD_ERROR_COPY: Readonly<Record<ParseErrorCode | 'card_limit', stri
 /** The line format, shown wherever the user is told how to add a card. */
 export const ADD_FORMAT_EXAMPLE = 'der Hund, die Hunde --- собака';
 
+/** ADD_FORMAT_EXAMPLE of a foreign language: the English tenant writes cards the way a reader copies words from a book. */
+export function addFormatExample(foreignLang: string): string {
+  return foreignLang === 'en' ? 'scowled - нахмурився' : ADD_FORMAT_EXAMPLE;
+}
+
+/** A second example line for the how-to of adding words. */
+export function addFormatExample2(foreignLang: string): string {
+  return foreignLang === 'en' ? 'How are you? - Як справи?' : 'Wie geht’s? --- Як справи?';
+}
+
 /** The add report says the same on both surfaces; the lists are capped by the REPORT_*_MAX constants. */
 export const ADD_REPORT_COPY = {
   added: (n: number): string => `Додано: ${n}`,
@@ -282,3 +293,37 @@ export const HELP_SECTIONS: readonly HelpSection[] = [
       'Уточнення в дужках, як-от «замок (на дверях)», можна не вводити.',
   },
 ];
+
+/** HELP_SECTIONS of the English tenant: no articles, plurals or umlauts, and no grammar modules. */
+export const HELP_SECTIONS_EN: readonly HelpSection[] = [
+  {
+    title: 'Як додати слова',
+    body:
+      'Напиши рядок у форматі «слово - переклад», наприклад: scowled - нахмурився. ' +
+      'Можна кілька рядків одразу — кожен стане окремою карткою. ' +
+      'Порядок мов не важливий: англійську й українську розпізнаю сам. ' +
+      'Підійде дефіс із пробілами, тире або три дефіси (---). ' +
+      'Виписуєш слова з книжки? Увімкни /record — і просто надсилай їх одне за одним.',
+  },
+  ...HELP_SECTIONS.filter((s) => s.title === 'Тренування'),
+  {
+    title: 'Оцінки',
+    body:
+      '✅ Правильно — картка піднімається на рівень. ' +
+      '🟡 Майже (одруківка, форма дієслова) — рівень не росте; нова чи забута картка стає на перший. ' +
+      '❌ Неправильно — картка повертається на початок і невдовзі з’явиться знову.',
+  },
+  ...HELP_SECTIONS.filter((s) => s.title === 'Повторення'),
+  {
+    title: 'Режими',
+    body:
+      'Випадково — обидва напрямки впереміш, прогрес у кожного напрямку свій, тож кожна картка — це два запитання. ' +
+      'Або лише один напрямок: з англійської чи з української.',
+  },
+  ...HELP_SECTIONS.filter((s) => s.title === 'Синоніми'),
+];
+
+/** The help of a foreign language. */
+export function helpSections(foreignLang: string): readonly HelpSection[] {
+  return foreignLang === 'en' ? HELP_SECTIONS_EN : HELP_SECTIONS;
+}

@@ -1,6 +1,6 @@
 // BotStateService: the bot's per-user conversation state (pending input, list view, delivered training prompt).
 // One row per user, created lazily by every writer; the bot is the only caller.
-import { PENDING_TTL_MS } from '@words/core';
+import { PENDING_TTL_MS, RECORD_TTL_MS } from '@words/core';
 import type { BotStateService, ServiceDeps } from '../contracts';
 import { AppError } from '../errors';
 import { toBotState } from './rows';
@@ -61,6 +61,24 @@ export function createBotStateService(deps: ServiceDeps): BotStateService {
       grammar_item_id = excluded.grammar_item_id,
       grammar_message_id = excluded.grammar_message_id,
       updated_at = excluded.updated_at`);
+  // The record mode: a start resets the count, a recorded message adds to it (the INSERT part takes `added` as the
+  // first count), both move the expiry.
+  const upsertRecordStart = db.prepare<{ userId: number; until: number; now: number }>(`
+    INSERT INTO bot_state (user_id, record_until, record_count, updated_at)
+    SELECT u.id, @until, 0, @now FROM users u WHERE u.id = @userId
+    ON CONFLICT(user_id) DO UPDATE SET
+      record_until = excluded.record_until,
+      record_count = 0,
+      updated_at = excluded.updated_at`);
+  const upsertRecordAdded = db.prepare<{ userId: number; until: number; added: number; now: number }>(`
+    INSERT INTO bot_state (user_id, record_until, record_count, updated_at)
+    SELECT u.id, @until, @added, @now FROM users u WHERE u.id = @userId
+    ON CONFLICT(user_id) DO UPDATE SET
+      record_until = excluded.record_until,
+      record_count = bot_state.record_count + excluded.record_count,
+      updated_at = excluded.updated_at`);
+  const clearRecord = db.prepare<{ userId: number; now: number }>(`
+    UPDATE bot_state SET record_until = NULL, updated_at = @now WHERE user_id = @userId`);
   const clearPromptAll = db.prepare<{ userId: number; now: number }>(`
     INSERT INTO bot_state (user_id, updated_at)
     SELECT u.id, @now FROM users u WHERE u.id = @userId
@@ -109,6 +127,28 @@ export function createBotStateService(deps: ServiceDeps): BotStateService {
     setGrammarPrompt(userId, itemId, messageId) {
       const now = clock.now();
       write(userId, () => upsertGrammar.run({ userId, itemId, messageId, now }));
+    },
+
+    startRecording(userId) {
+      const now = clock.now();
+      write(userId, () => upsertRecordStart.run({ userId, until: now + RECORD_TTL_MS, now }));
+    },
+
+    recordAdded(userId, added) {
+      const now = clock.now();
+      write(userId, () => upsertRecordAdded.run({ userId, until: now + RECORD_TTL_MS, added, now }));
+    },
+
+    stopRecording(userId) {
+      const now = clock.now();
+      let count: number | null = null;
+      db.transaction(() => {
+        const row = select.get({ userId });
+        if (row?.record_until == null || row.record_until <= now) return;
+        count = row.record_count;
+        if (clearRecord.run({ userId, now }).changes === 0) throw new AppError('not_found', `user ${userId} not found`);
+      }).immediate();
+      return count;
     },
   };
 }

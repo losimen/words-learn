@@ -8,6 +8,7 @@ import { Splash } from './components/Splash';
 import { ErrorState } from './components/states/ErrorState';
 import { closeTelegram } from './env/telegram';
 import { BASE } from './lib/base';
+import { hasModules } from './lib/tenant';
 import { ExerciseScreen } from './screens/ExerciseScreen';
 import { LandingScreen } from './screens/LandingScreen';
 import { ModuleScreen } from './screens/ModuleScreen';
@@ -46,12 +47,15 @@ export function AuthGate() {
         <Route path="/words" component={WordsScreen} />
         <Route path="/stats" component={StatsScreen} />
         <Route path="/settings" component={SettingsScreen} />
-        <Route path="/modules" component={ModulesScreen} />
+        {/* without modules (the English tenant) these paths fall through to the Redirect below: the training screen */}
+        {hasModules() && <Route path="/modules" component={ModulesScreen} />}
         {/* the params come as props of the children function: the route's own names, no lookups */}
-        <Route path="/modules/:topic">{(params: { topic: string }) => <ModuleScreen topic={params.topic} />}</Route>
-        <Route path="/modules/:topic/:exercise">
-          {(params: { topic: string; exercise: string }) => <ExerciseScreen topic={params.topic} exercise={params.exercise} />}
-        </Route>
+        {hasModules() && <Route path="/modules/:topic">{(params: { topic: string }) => <ModuleScreen topic={params.topic} />}</Route>}
+        {hasModules() && (
+          <Route path="/modules/:topic/:exercise">
+            {(params: { topic: string; exercise: string }) => <ExerciseScreen topic={params.topic} exercise={params.exercise} />}
+          </Route>
+        )}
         <Route>
           <Redirect to="/" replace />
         </Route>

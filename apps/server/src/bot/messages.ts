@@ -3,6 +3,8 @@
 import {
   ADD_ERROR_COPY,
   ADD_FORMAT_EXAMPLE,
+  addFormatExample,
+  addFormatExample2,
   ADD_REPORT_COPY,
   ANSWER_FORMS,
   CARD_FORMS,
@@ -14,7 +16,7 @@ import {
   getGrammarItem,
   clockDescriptionUk,
   gapCount,
-  HELP_SECTIONS,
+  helpSections,
   LOGIN_TOKEN_TTL_MS,
   MAX_SIDE_LENGTH,
   REPORT_ADDED_MAX,
@@ -57,6 +59,7 @@ import { escapeHtml as esc, formatDate, sparkline, truncate } from './format';
 /** Registered with setMyCommands (scope: all_private_chats), in this order. */
 export const COMMANDS = [
   { command: 'train', description: 'Тренування' },
+  { command: 'record', description: 'Записувати слова' },
   { command: 'modules', description: 'Модулі граматики' },
   { command: 'words', description: 'Мої слова' },
   { command: 'find', description: 'Пошук слова' },
@@ -71,12 +74,30 @@ export const COMMANDS = [
   { command: 'help', description: 'Довідка' },
 ] as const;
 
+/** COMMANDS of a tenant: without grammar modules there is no /modules. */
+export function commandsFor(grammar: boolean): ReadonlyArray<(typeof COMMANDS)[number]> {
+  return grammar ? COMMANDS : COMMANDS.filter((c) => c.command !== 'modules');
+}
+
 export const BOT_SHORT_DESCRIPTION = 'Вчи слова: додавай картки й тренуйся, набираючи переклад.';
 export const BOT_DESCRIPTION =
   'Надішли «слово --- переклад» — і картка готова.\n' +
   '/train — тренування: я показую слово, ти пишеш переклад.\n' +
   'Ті самі слова й прогрес — у вебзастосунку.';
 export const MENU_BUTTON_TEXT = 'Слова';
+
+/** BOT_DESCRIPTION of a foreign language: English cards are written with a plain dash, the way they are copied from a book. */
+export function botDescription(foreignLang: string): string {
+  if (foreignLang !== 'en') return BOT_DESCRIPTION;
+  return (
+    'Надішли «слово - переклад» — і картка готова. /record — записувати слова підряд, поки читаєш.\n' +
+    '/train — тренування: я показую слово, ти пишеш переклад.\n' +
+    'Ті самі слова й прогрес — у вебзастосунку.'
+  );
+}
+
+/** The example of a record line: a spaced single hyphen works when the sides are Latin and Cyrillic. */
+const RECORD_EXAMPLE = 'scowled - нахмурився';
 
 /** Inline button labels. */
 export const BTN = {
@@ -247,33 +268,38 @@ function cardViewText(card: CardDto, user: UserDto): string {
 
 export const M = {
   // ───────── onboarding & help ─────────
-  start: (firstName: string): string =>
-    `👋 Привіт${firstName.trim() ? `, ${esc(firstName.trim())}` : ''}! Я допоможу вчити слова.\n\n` +
-    `<b>Додати слово</b> — просто надішли рядок:\n<code>${esc(ADD_FORMAT_EXAMPLE)}</code>\nМожна кілька рядків одразу.\n\n` +
+  start: (firstName: string, foreignLang = 'de'): string =>
+    `👋 Привіт${firstName.trim() ? `, ${esc(firstName.trim())}` : ''}! Я допоможу вчити ${foreignLang === 'en' ? 'англійські ' : ''}слова.\n\n` +
+    `<b>Додати слово</b> — просто надішли рядок:\n<code>${esc(addFormatExample(foreignLang))}</code>\nМожна кілька рядків одразу.\n\n` +
     `<b>Тренуватися</b> — /train: я показую слово, ти пишеш переклад.\n\n` +
+    `<b>Записувати</b> — /record: надсилай слова підряд, поки читаєш книжку.\n\n` +
     `Усі слова й прогрес спільні з вебзастосунком — /app.\nДовідка — /help.`,
 
-  help: (): string =>
+  help: (foreignLang = 'de'): string =>
     `<b>Як це працює</b>\n\n` +
-    HELP_SECTIONS.map((s) => `<b>${esc(s.title)}</b>\n${esc(s.body)}`).join('\n\n') +
+    helpSections(foreignLang).map((s) => `<b>${esc(s.title)}</b>\n${esc(s.body)}`).join('\n\n') +
     `\n\n<b>Команди</b>\n` +
     `/train — тренування\n` +
-    `/modules — модулі граматики\n` +
+    `/record — режим запису: надсилаєш слова підряд, кожен рядок — картка\n` +
+    (foreignLang === 'de' ? `/modules — модулі граматики\n` : '') +
     `/words — мої слова: перегляд, редагування, видалення\n` +
     `/find — пошук слова\n` +
     `/mode — режим тренування\n` +
     `/stats — статистика\n` +
     `/app — застосунок і вхід у браузері\n` +
     `/undo — скасувати останнє додавання\n` +
-    `/stop — зупинити тренування\n` +
+    `/stop — зупинити тренування або запис\n` +
     `/cancel — скасувати поточну дію\n` +
     `/logout — вийти із застосунку на всіх пристроях`,
 
-  addHowTo: (): string =>
+  addHowTo: (foreignLang = 'de'): string =>
     `➕ <b>Як додати слова</b>\n\n` +
-    `Надішли рядок у форматі:\n<code>слово --- переклад</code>\n\n` +
-    `Наприклад:\n<code>${esc(ADD_FORMAT_EXAMPLE)}</code>\n<code>Wie geht’s? --- Як справи?</code>\n\n` +
-    `Кілька рядків в одному повідомленні — кілька карток. Порядок мов не важливий, а замість --- підійде й тире.\n` +
+    `Надішли рядок у форматі:\n<code>слово ${foreignLang === 'en' ? '-' : '---'} переклад</code>\n\n` +
+    `Наприклад:\n<code>${esc(addFormatExample(foreignLang))}</code>\n<code>${esc(addFormatExample2(foreignLang))}</code>\n\n` +
+    (foreignLang === 'en'
+      ? `Кілька рядків в одному повідомленні — кілька карток. Порядок мов не важливий; підійде дефіс із пробілами, тире або ---.\n` +
+        `Виписуєш слова з книжки — /record, і просто надсилай їх одне за одним.\n`
+      : `Кілька рядків в одному повідомленні — кілька карток. Порядок мов не важливий, а замість --- підійде й тире.\n`) +
     `Якщо телефон замінює --- на тире й картка не додається — постав чотири дефіси: <code>слово ---- переклад</code>\n` +
     `Довгі списки зручніше вставляти в застосунку: /app`,
 
@@ -306,6 +332,19 @@ export const M = {
   cancelled: 'Скасовано.',
   nothingToCancel: (sessionActive: boolean): string =>
     `Нема чого скасовувати 🙂${sessionActive ? ' Зупинити тренування — /stop' : ''}`,
+
+  // ───────── record mode ─────────
+  recordStart:
+    `✍️ <b>Режим запису</b>\n` +
+    `Надсилай слова, по одному чи кілька рядків:\n<code>${esc(RECORD_EXAMPLE)}</code>\n` +
+    `Кожен рядок — картка. Зупинити — кнопка нижче або /stop.`,
+  recordSaved: '✅ Записав!',
+  recordSavedCount: (added: number): string => `✅ Записав: ${added}`,
+  /** a message in record mode that has no card line in it */
+  recordHint: `Не бачу «слово - переклад». Приклад: <code>${esc(RECORD_EXAMPLE)}</code>`,
+  recordStopped: (recorded: number): string => `⏹ Запис зупинено. Записано: ${recorded}`,
+  /** callback toast: the Stop button of a record that is not on */
+  recordAlreadyStopped: 'Запис уже зупинено',
 
   // ───────── adding ─────────
   /** `split`: the message was long enough to have been cut by the Telegram client (SPLIT_SUSPECT_LENGTH). */
@@ -354,11 +393,13 @@ export const M = {
   // ───────── training ─────────
   trainIntro: (c: TrainingCounts): string => `🎯 Пиши переклад повідомленням.\n${queueLine(c)}`,
   trainNoCards: `Поки що немає жодної картки. Надішли, наприклад:\n<code>${esc(ADD_FORMAT_EXAMPLE)}</code>`,
+  trainNoCardsFor: (foreignLang: string): string =>
+    `Поки що немає жодної картки. Надішли, наприклад:\n<code>${esc(addFormatExample(foreignLang))}</code>`,
   prompt: (q: Question, user: UserDto): string =>
     `${q.practiceStarted ? `✨ <i>${FEEDBACK_COPY.practiceNote}</i>\n\n` : ''}${promptHead(q.direction, q.prompt, user)}`,
   /** Reply to a typed answer AND to "don't know": the verdict with the canonical answer, an empty line, the next prompt. */
   answerReply: (o: AnswerOutcome, next: Question | null, user: UserDto): string =>
-    `${verdictText(o)}\n\n${next ? M.prompt(next, user) : M.trainNoCards}`,
+    `${verdictText(o)}\n\n${next ? M.prompt(next, user) : M.trainNoCardsFor(user.foreignLang)}`,
   /** Precedes a prompt that replaces a question the user can no longer answer. */
   questionChanged: FEEDBACK_COPY.questionChanged,
   sessionPaused: `${FEEDBACK_COPY.sessionPaused} Продовжити — /train`,
@@ -369,10 +410,10 @@ export const M = {
   notTraining: 'Зараз тренування не йде. Почати — /train',
 
   // ───────── list, search, card ─────────
-  list: (page: CardPage, pageSize: number): string => {
+  list: (page: CardPage, pageSize: number, foreignLang = 'de'): string => {
     if (page.total === 0) {
       return page.query === ''
-        ? `📚 Тут поки порожньо.\nНадішли слово у форматі:\n<code>${esc(ADD_FORMAT_EXAMPLE)}</code>`
+        ? `📚 Тут поки порожньо.\nНадішли слово у форматі:\n<code>${esc(addFormatExample(foreignLang))}</code>`
         : `🔎 «${esc(page.query)}» — нічого не знайшов.`;
     }
     const head = page.query === '' ? `📚 <b>Мої слова</b> · ${page.total}` : `🔎 «${esc(page.query)}» · знайдено: ${page.total}`;

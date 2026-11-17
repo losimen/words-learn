@@ -41,13 +41,14 @@ import {
   encodeNoop,
   encodePendingBack,
   encodePendingDismiss,
+  encodeRecordStop,
   encodeStop,
   encodeTrain,
   encodeUndo,
 } from './callback-data';
 import { BTN, GRAMMAR_EXERCISE_BTN, M, WORD_GROUP_ORDER } from './messages';
 
-type PublicUrl = Pick<AppConfig, 'publicUrl' | 'publicUrlIsHttps'>;
+type PublicUrl = Pick<AppConfig, 'publicUrl' | 'publicUrlIsHttps'> & Partial<Pick<AppConfig, 'webBasePath'>>;
 
 /** Number buttons of a list page per keyboard row. */
 const NUMBERS_PER_ROW = 4;
@@ -56,14 +57,13 @@ const button = (label: string, data: string): InlineKeyboardButton => InlineKeyb
 const rows = (...buttonRows: InlineKeyboardButton[][]): InlineKeyboard => InlineKeyboard.from(buttonRows);
 
 /** URL of the Mini App: web_app buttons exist only in private chats and only with an HTTPS URL. */
-const miniAppUrl = (config: PublicUrl): string => `${config.publicUrl}${WEB_BASE_PATH}`;
+const miniAppUrl = (config: PublicUrl): string => `${config.publicUrl}${config.webBasePath ?? WEB_BASE_PATH}`;
 
-export function welcome(config: PublicUrl): InlineKeyboard {
+/** The Modules row only where the grammar modules exist (`grammar` absent = the German tenant). */
+export function welcome(config: PublicUrl & Partial<Pick<AppConfig, 'grammar'>>): InlineKeyboard {
   const first = [button(BTN.train, encodeTrain()), button(BTN.words, encodeListOpen())];
-  const modules = [button(BTN.modules, encodeGrammarList())];
-  return config.publicUrlIsHttps
-    ? rows(first, modules, [InlineKeyboard.webApp(BTN.openApp, miniAppUrl(config))])
-    : rows(first, modules);
+  const lines = config.grammar === false ? [first] : [first, [button(BTN.modules, encodeGrammarList())]];
+  return config.publicUrlIsHttps ? rows(...lines, [InlineKeyboard.webApp(BTN.openApp, miniAppUrl(config))]) : rows(...lines);
 }
 
 /** `acceptId`: the question answered just before, whose wrong / almost answer the user may still overrule. */
@@ -87,6 +87,16 @@ export function addReport(batchId: number | null, sessionActive: boolean): Inlin
   if (batchId !== null) row.push(button(BTN.undo, encodeUndo(batchId)));
   if (!sessionActive) row.push(button(BTN.train, encodeTrain()));
   return row.length === 0 ? undefined : rows(row);
+}
+
+/** Under the record prompt and under every record reply without a report: the Stop button only. */
+export function recording(): InlineKeyboard {
+  return rows([button(BTN.stop, encodeRecordStop())]);
+}
+
+/** Under the report of a record message that had lines not added: its undo button (when something was added), then Stop. */
+export function recordReport(batchId: number | null): InlineKeyboard {
+  return rows(...(batchId === null ? [] : [[button(BTN.undo, encodeUndo(batchId))]]), [button(BTN.stop, encodeRecordStop())]);
 }
 
 /** A non-empty page of list view `ctx`: one number button per card, the pager, the search row. */

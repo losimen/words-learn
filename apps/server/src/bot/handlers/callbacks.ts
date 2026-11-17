@@ -11,6 +11,7 @@ import { M } from '../messages';
 import { answerCallback, edit } from '../telegram';
 import type { CardFlows } from './cards';
 import type { GrammarFlow } from './grammar';
+import type { RecordFlow } from './record';
 import type { TrainingFlow } from './training';
 
 /** The buttons that do not cancel a pending input: its own cancel buttons and the page indicator. */
@@ -21,6 +22,7 @@ export function createCallbackRouter(
   training: TrainingFlow,
   cards: CardFlows,
   grammar: GrammarFlow,
+  record: RecordFlow,
 ): (ctx: BotContext) => Promise<void> {
   const { services } = deps;
 
@@ -32,8 +34,11 @@ export function createCallbackRouter(
   }
 
   async function route(ctx: BotContext, action: Parsed, pressedId: number): Promise<Toast | undefined | void> {
+    // Grammar buttons are a study of their own: they end the record mode like /train and /modules do.
+    if (action.kind.startsWith('grammar_')) await record.endSilently(ctx);
     switch (action.kind) {
       case 'train':
+        await record.endSilently(ctx);
         return training.train(ctx);
       case 'idk':
         return training.reveal(ctx, action.questionId, pressedId);
@@ -41,6 +46,8 @@ export function createCallbackRouter(
         return training.accept(ctx, action.questionId, pressedId);
       case 'stop':
         return training.stop(ctx, pressedId);
+      case 'record_stop':
+        return record.stopByButton(ctx, pressedId);
       case 'undo':
         return cards.undoBatch(ctx, action.batchId, pressedId);
       case 'list_open':

@@ -50,6 +50,9 @@ export function createHarness(overrides?: { config?: Partial<AppConfig>; now?: n
     logLevel: 'silent',
     webDist: null,
     trustProxy: false,
+    foreignLang: 'de',
+    grammar: true,
+    webBasePath: '/web/',
     ...overrides?.config,
   };
 

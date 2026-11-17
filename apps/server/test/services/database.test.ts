@@ -77,11 +77,11 @@ describe('database', () => {
     return dir;
   }
 
-  it('migrations bring a fresh database to user_version 7 with every table of the schema', () => {
+  it('migrations bring a fresh database to user_version 8 with every table of the schema', () => {
     const db = openDatabase(':memory:');
     cleanup.push(() => db.close());
-    expect(MIGRATIONS).toHaveLength(7);
-    expect(userVersion(db)).toBe(7);
+    expect(MIGRATIONS).toHaveLength(8);
+    expect(userVersion(db)).toBe(8);
     expect(tableNames(db)).toEqual(TABLES);
   });
 
@@ -100,7 +100,7 @@ describe('database', () => {
     const h = seeded();
     cleanup.push(() => h.close());
     migrate(h.db, MIGRATIONS);
-    expect(userVersion(h.db)).toBe(7);
+    expect(userVersion(h.db)).toBe(8);
     expect(foreignKeys(h.db)).toBe(1);
     expect(rowCount(h, 'cards')).toBe(2);
     expect(rowCount(h, 'progress')).toBe(1);
@@ -114,7 +114,7 @@ describe('database', () => {
 
     const second = openDatabase(path);
     cleanup.push(() => second.close());
-    expect(userVersion(second)).toBe(7);
+    expect(userVersion(second)).toBe(8);
     expect(second.prepare('SELECT id FROM users').all()).toEqual([{ id: 7 }]);
   });
 
@@ -154,13 +154,13 @@ describe('database', () => {
   it('refuses a database that is newer than the code', () => {
     const db = new Database(':memory:');
     cleanup.push(() => db.close());
-    db.pragma('user_version = 8');
-    expect(() => migrate(db, MIGRATIONS)).toThrow('Database schema version 8 is newer than this build (7)');
+    db.pragma('user_version = 9');
+    expect(() => migrate(db, MIGRATIONS)).toThrow('Database schema version 9 is newer than this build (8)');
     expect(tableNames(db)).toEqual([]);
 
     const path = join(tempDir(), 'words.db');
     const file = openDatabase(path);
-    file.pragma('user_version = 8');
+    file.pragma('user_version = 9');
     file.close();
     expect(() => openDatabase(path)).toThrow(/newer than this build/);
   });
@@ -200,7 +200,7 @@ describe('database', () => {
     cleanup.push(() => h.close());
     const broken = 'CREATE TABLE extra (id INTEGER PRIMARY KEY) STRICT; INSERT INTO no_such_table VALUES (1);';
     expect(() => migrate(h.db, [...MIGRATIONS, broken])).toThrow(/no_such_table/);
-    expect(userVersion(h.db)).toBe(7);
+    expect(userVersion(h.db)).toBe(8);
     expect(tableNames(h.db)).toEqual(TABLES);
     expect(foreignKeys(h.db)).toBe(1);
     expect(rowCount(h, 'cards')).toBe(2);
@@ -212,7 +212,7 @@ describe('database', () => {
 
     migrate(h.db, [...MIGRATIONS, REBUILD_USERS]);
 
-    expect(userVersion(h.db)).toBe(8);
+    expect(userVersion(h.db)).toBe(9);
     expect(foreignKeys(h.db)).toBe(1);
     expect(rowCount(h, 'users')).toBe(1);
     expect(rowCount(h, 'cards')).toBe(2);
@@ -241,9 +241,9 @@ describe('database', () => {
     migrate(h.db, [...MIGRATIONS, REBUILD_USERS]);
 
     const orphaning = 'DELETE FROM users;';
-    expect(() => migrate(h.db, [...MIGRATIONS, REBUILD_USERS, orphaning])).toThrow(/Migration 9 leaves \d+ broken foreign key reference\(s\)/);
+    expect(() => migrate(h.db, [...MIGRATIONS, REBUILD_USERS, orphaning])).toThrow(/Migration 10 leaves \d+ broken foreign key reference\(s\)/);
 
-    expect(userVersion(h.db)).toBe(8);
+    expect(userVersion(h.db)).toBe(9);
     expect(foreignKeys(h.db)).toBe(1);
     expect(rowCount(h, 'users')).toBe(1);
     expect(rowCount(h, 'cards')).toBe(2);
@@ -292,7 +292,7 @@ describe('database', () => {
 
     migrate(db, MIGRATIONS);
 
-    expect(userVersion(db)).toBe(7);
+    expect(userVersion(db)).toBe(8);
     expect(db.prepare('SELECT exercise, weak_only, updated_at FROM grammar_rounds').all()).toEqual([{ exercise: 'pictures', weak_only: 1, updated_at: 2 }]);
     expect(db.prepare('SELECT id, item_id, revealed FROM grammar_attempts').all()).toEqual([{ id: 41, item_id: 'mv-s-000', revealed: 1 }]);
     const insert = (exercise: string) =>

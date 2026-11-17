@@ -11,6 +11,7 @@ import {
   langInstrumental,
   type SideErrorCode,
 } from '@words/core';
+import { TENANT } from './lib/tenant';
 
 export const S = {
   appName: APP_NAME,
@@ -48,7 +49,10 @@ export const S = {
   },
 
   landing: {
-    tagline: 'Картки для німецьких слів: бачиш слово — пишеш переклад.',
+    tagline:
+      TENANT === 'en'
+        ? 'Картки для англійських слів: бачиш слово — пишеш переклад.'
+        : 'Картки для німецьких слів: бачиш слово — пишеш переклад.',
     howTitle: 'Як увійти',
     steps: ['Відкрий бота в Telegram.', 'Надішли йому команду /app.', 'Перейди за посиланням — і ти в застосунку.'],
     openBot: 'Відкрити бота в Telegram',
@@ -121,7 +125,10 @@ export const S = {
     addedOne: (foreign: string, native: string): string => `Додано: ${foreign} — ${native}`,
     duplicateOne: 'Така картка вже є.',
     bulkLabel: 'Один рядок — одна картка',
-    bulkPlaceholder: 'der Hund, die Hunde --- собака\ndie Katze, die Katzen --- кішка\nlaufen --- бігти',
+    bulkPlaceholder:
+      TENANT === 'en'
+        ? 'scowled - нахмурився\nhurriedly - квапливо\nto give up - здаватися'
+        : 'der Hund, die Hunde --- собака\ndie Katze, die Katzen --- кішка\nlaufen --- бігти',
     bulkHint: 'Формат: слово --- переклад. Порядок мов не важливий, замість --- підійде й тире.',
     bulkTooLong: `Забагато тексту за раз — розбий список на частини (максимум ${MAX_BULK_TEXT_LENGTH} символів).`,
     submitBulk: 'Додати все',

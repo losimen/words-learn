@@ -41,6 +41,7 @@ export function systemDeps(db: Db, config: AppConfig): ServiceDeps {
     rng: Math.random,
     randomToken: (bytes) => randomBytes(bytes).toString('base64url'),
     randomId: () => Array.from({ length: 10 }, () => ID_ALPHABET[randomInt(ID_ALPHABET.length)]).join(''),
-    pluralRequired: true,
+    // «der Hund, die Hunde»: a German rule only.
+    pluralRequired: config.foreignLang === 'de',
   };
 }

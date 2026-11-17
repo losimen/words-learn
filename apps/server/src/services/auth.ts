@@ -2,7 +2,6 @@
 import { createHash } from 'node:crypto';
 import { LOGIN_TOKEN_TTL_MS, MAX_SESSIONS_PER_USER, SESSION_MAX_AGE_MS, SESSION_TOUCH_INTERVAL_MS, SESSION_TTL_MS } from '@words/core';
 import type { AuthResult } from '@words/core';
-import { WEB_BASE_PATH } from '../config';
 import type { AuthContext, AuthService, LoginLink, ServiceDeps, SessionKind } from '../contracts';
 import { AppError } from '../errors';
 import { validateInitData } from './init-data';
@@ -85,7 +84,7 @@ export function createAuthService(deps: ServiceDeps, queries: SharedQueries, use
           const token = deps.randomToken(TOKEN_BYTES);
           const expiresAt = now + LOGIN_TOKEN_TTL_MS;
           insertLoginToken.run({ tokenHash: hashToken(token), userId, now, expiresAt });
-          return { token, url: `${config.publicUrl}${WEB_BASE_PATH}login#token=${token}`, expiresAt };
+          return { token, url: `${config.publicUrl}${config.webBasePath}login#token=${token}`, expiresAt };
         })
         .immediate();
     },

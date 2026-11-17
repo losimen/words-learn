@@ -13,6 +13,15 @@ export const WEBHOOK_PATH = '/api/tg/webhook';
 /** Where the web app lives, with both slashes. Must equal `base` in apps/web/vite.config.ts. */
 export const WEB_BASE_PATH = '/web/';
 
+/**
+ * The tenants of one process: the same product for another foreign language, on the same domain and the same build.
+ * Each has its own bot, its own database file and its own pair of paths inside the two the product owns:
+ * German at `/web/` and `/api`, English at `/web/en/` and `/api/en` (the HTTP server strips the prefix, http/app.ts).
+ */
+export type Tenant = 'de' | 'en';
+/** Path segment of the English tenant under `/web/` and `/api/`. */
+export const EN_PREFIX = '/en';
+
 export interface AppConfig {
   nodeEnv: NodeEnv;
   host: string;
@@ -42,6 +51,12 @@ export interface AppConfig {
   /** Directory with the built web app; null = use the default location (decided by main.ts). */
   webDist: string | null;
   trustProxy: boolean;
+  /** The foreign language of the cards of this tenant: 'de' or 'en'. New users get it as users.foreign_lang. */
+  foreignLang: Tenant;
+  /** Grammar modules, word packs and the clock pictures exist only in the German tenant. */
+  grammar: boolean;
+  /** Public path of this tenant's web app, with both slashes: '/web/' or '/web/en/'. Mini App and login links use it. */
+  webBasePath: string;
 }
 
 export class ConfigError extends Error {
@@ -182,5 +197,57 @@ export function loadConfig(env: Readonly<Record<string, string | undefined>>): A
     logLevel,
     webDist,
     trustProxy,
+    foreignLang: 'de',
+    grammar: true,
+    webBasePath: WEB_BASE_PATH,
+  };
+}
+
+/**
+ * The English tenant, derived from the German one (`loadConfig`): the same server, domain, mode and login rules, its
+ * own bot (`BOT_TOKEN_EN`), database (`DATABASE_PATH_EN`, default `words-en.db` next to `DATABASE_PATH`) and paths.
+ * Always present: without `BOT_TOKEN_EN` its bot is off and the web app under `/web/en/` still answers.
+ */
+export function loadEnglishConfig(env: Readonly<Record<string, string | undefined>>, de: AppConfig): AppConfig {
+  const problems: string[] = [];
+  const read = (name: string): string | undefined => {
+    const value = env[name]?.trim();
+    return value === undefined || value === '' ? undefined : value;
+  };
+
+  const botToken = read('BOT_TOKEN_EN') ?? null;
+  if (botToken !== null && !/^\d+:[A-Za-z0-9_-]{30,}$/.test(botToken)) {
+    problems.push('BOT_TOKEN_EN does not look like a Telegram bot token (expected "<digits>:<35 characters>")');
+  }
+  if (botToken !== null && botToken === de.botToken) problems.push('BOT_TOKEN_EN must be the token of another bot than BOT_TOKEN');
+  if (botToken !== null && de.botMode === 'webhook' && !de.publicUrlIsHttps) {
+    problems.push('BOT_MODE=webhook requires PUBLIC_URL to be a public https:// URL');
+  }
+
+  let webhookSecret: string | null = null;
+  if (botToken !== null) {
+    const explicit = read('WEBHOOK_SECRET_EN');
+    if (explicit !== undefined && !/^[A-Za-z0-9_-]{1,256}$/.test(explicit)) {
+      problems.push('WEBHOOK_SECRET_EN may contain only A-Z, a-z, 0-9, _ and - (1-256 characters)');
+    }
+    webhookSecret = explicit ?? createHash('sha256').update(`words-learn:webhook:${botToken}`).digest('hex');
+  }
+
+  const databasePath =
+    read('DATABASE_PATH_EN') ??
+    (de.databasePath === ':memory:' ? ':memory:' : de.databasePath.replace(/(\.db)?$/u, (ext) => `-en${ext || ''}`));
+  if (databasePath === de.databasePath && databasePath !== ':memory:') problems.push('DATABASE_PATH_EN must differ from DATABASE_PATH');
+
+  if (problems.length > 0) throw new ConfigError(problems);
+
+  return {
+    ...de,
+    databasePath,
+    botToken,
+    webhookUrl: `${de.publicUrl}/api${EN_PREFIX}/tg/webhook`,
+    webhookSecret,
+    foreignLang: 'en',
+    grammar: false,
+    webBasePath: `${WEB_BASE_PATH}${EN_PREFIX.slice(1)}/`,
   };
 }

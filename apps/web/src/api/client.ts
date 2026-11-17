@@ -1,6 +1,7 @@
 // The one place that talks HTTP. Responses are trusted to match the DTO types of @words/core (the server's tests
 // validate them against the schemas); the client does no runtime validation.
 import type { ErrorCode } from '@words/core';
+import { tenantApiPath } from '../lib/tenant';
 
 export class ApiError extends Error {
   constructor(
@@ -43,7 +44,8 @@ async function send(method: HttpMethod, path: string, body: unknown, token: stri
   // A request without a body must not announce JSON: the server rejects an empty JSON body.
   if (body !== undefined) headers['Content-Type'] = 'application/json';
   try {
-    return await fetch(path, { method, headers, body: body === undefined ? undefined : JSON.stringify(body) });
+    // the one place that knows the API prefix of the tenant: every endpoint is written as '/api/…'
+    return await fetch(tenantApiPath(path), { method, headers, body: body === undefined ? undefined : JSON.stringify(body) });
   } catch {
     throw new ApiError(0, 'network', 'Network request failed');
   }

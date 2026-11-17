@@ -10,6 +10,7 @@ import { createCardFlows } from './handlers/cards';
 import { createCommands } from './handlers/commands';
 import { createGrammarFlow } from './handlers/grammar';
 import { createEditedHandler, createErrorBoundary, createNonTextHandler, createPrivateGate } from './handlers/misc';
+import { createRecordFlow } from './handlers/record';
 import { createTextRouter } from './handlers/text';
 import { createTrainingFlow } from './handlers/training';
 import { logBotError } from './log';
@@ -54,8 +55,9 @@ export function createBot(deps: BotDeps, botInfo?: UserFromGetMe): Bot<BotContex
   const training = createTrainingFlow(deps);
   const cards = createCardFlows(deps, training);
   const grammar = createGrammarFlow(deps, training);
-  const onCallback = createCallbackRouter(deps, training, cards, grammar);
-  const onText = createTextRouter(deps, training, cards, grammar);
+  const record = createRecordFlow(deps, training);
+  const onCallback = createCallbackRouter(deps, training, cards, grammar, record);
+  const onText = createTextRouter(deps, training, cards, grammar, record);
   const onEdited = createEditedHandler(training);
   const onNonText = createNonTextHandler(deps);
 
@@ -103,7 +105,7 @@ export function createBot(deps: BotDeps, botInfo?: UserFromGetMe): Bot<BotContex
   bot.on('callback_query', onCallback);
 
   // 9. Commands.
-  bot.use(createCommands(deps, training, cards, grammar));
+  bot.use(createCommands(deps, training, cards, grammar, record));
 
   // 10. Text: an unknown command, or the text router.
   bot.on('message:text', (ctx) => onText(ctx, ctx.message.text));

@@ -136,6 +136,8 @@ export interface BotStateRow {
   prompt_first_message_id: number | null;
   grammar_item_id: string | null;
   grammar_message_id: number | null;
+  record_until: number | null;
+  record_count: number;
   updated_at: number;
 }
 
@@ -303,6 +305,7 @@ export function toBotState(row: BotStateRow | undefined, now: number): BotState 
     promptFirstMessageId: row?.prompt_first_message_id ?? null,
     grammarItemId: row?.grammar_item_id ?? null,
     grammarMessageId: row?.grammar_message_id ?? null,
+    recording: row?.record_until != null && row.record_until > now,
   };
 }
 

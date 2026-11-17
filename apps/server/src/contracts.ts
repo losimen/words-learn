@@ -332,6 +332,8 @@ export interface BotState {
   grammarItemId: string | null;
   /** message that carries the buttons of that grammar prompt; null = none */
   grammarMessageId: number | null;
+  /** the record mode (режим запису) is on: its expiry is later than now */
+  recording: boolean;
 }
 
 export interface BotStateService {
@@ -351,6 +353,12 @@ export interface BotStateService {
   clearPrompt(userId: number, scope: 'buttons' | 'all'): void;
   /** Call only AFTER the grammar prompt was sent; null/null forgets it. */
   setGrammarPrompt(userId: number, itemId: string | null, messageId: number | null): void;
+  /** Turns the record mode on (or restarts it): 0 cards so far, expires RECORD_TTL_MS from now. */
+  startRecording(userId: number): void;
+  /** One recorded message: adds `added` to the count (0 is allowed) and extends the expiry. */
+  recordAdded(userId: number, added: number): void;
+  /** Turns the record mode off. Returns the cards added since it started, or null when it was not on. */
+  stopRecording(userId: number): number | null;
 }
 
 export interface Services {
@@ -416,6 +424,17 @@ export interface HttpDeps {
   logger?: FastifyBaseLogger;
   /** directory of the built web app; null = do not serve static files */
   webDist: string | null;
+  /**
+   * Other tenants served by the server of this app (main.ts: the English one). A request under `/api<prefix>/` or
+   * `/web<prefix>/` goes to that tenant's app with the prefix cut off; everything else stays here.
+   */
+  mounts?: readonly HttpMount[];
+}
+
+/** A tenant's app (built, ready, never listening) and its path segment, e.g. '/en'. */
+export interface HttpMount {
+  prefix: string;
+  app: FastifyInstance;
 }
 
 /** apps/server/src/http/app.ts — `export function buildApp`. Does not listen. */

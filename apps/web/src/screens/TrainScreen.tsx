@@ -22,6 +22,7 @@ import { haptic, hideTelegramKeyboard } from '../env/telegram';
 import { useKeyboardOpen } from '../env/viewport';
 import { cx } from '../lib/cx';
 import { playSound } from '../lib/sound';
+import { hasModules } from '../lib/tenant';
 import { S } from '../strings';
 import styles from './TrainScreen.module.css';
 
@@ -259,7 +260,7 @@ export function TrainScreen() {
       )}
       {view}
       {/* the learning hub: the word training above, the modules below — both are shown only when no word session runs */}
-      {question === null && <ModulesBlock />}
+      {question === null && hasModules() && <ModulesBlock />}
     </div>
   );
 }

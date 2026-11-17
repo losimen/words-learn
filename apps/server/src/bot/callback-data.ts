@@ -9,6 +9,7 @@ export type Parsed =
   | { kind: 'idk'; questionId: string }
   | { kind: 'accept'; questionId: string }
   | { kind: 'stop' }
+  | { kind: 'record_stop' }
   | { kind: 'undo'; batchId: number }
   | { kind: 'list_open' }
   | { kind: 'list_page'; ctx: string; offset: number }
@@ -75,6 +76,8 @@ export const encodeIdk = (questionId: string): string => `t:i:${questionId}`;
 export const encodeAccept = (questionId: string): string => `t:a:${questionId}`;
 /** stop training */
 export const encodeStop = (): string => 't:s';
+/** stop the record mode (режим запису) */
+export const encodeRecordStop = (): string => 'r:s';
 /** undo that add batch */
 export const encodeUndo = (batchId: number): string => `a:u:${batchId}`;
 /** open the card list as a new message */
@@ -142,6 +145,7 @@ const WORD_GROUP_BY_CODE: Readonly<Record<string, ModuleWordGroup>> = { v: 'verb
 const FIXED: ReadonlyMap<string, Parsed> = new Map<string, Parsed>([
   ['t:go', { kind: 'train' }],
   ['t:s', { kind: 'stop' }],
+  ['r:s', { kind: 'record_stop' }],
   ['l:o', { kind: 'list_open' }],
   ['l:b', { kind: 'list_back' }],
   ['l:f', { kind: 'list_search' }],

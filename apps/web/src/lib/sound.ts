@@ -1,12 +1,12 @@
 // Quiet verdict sounds, synthesised with the Web Audio API (no audio files). The on/off choice lives in this
 // browser only: the bot cannot play sounds, so there is nothing to keep in step on the server.
 import { useSyncExternalStore } from 'react';
-import { safeGet, safeSet } from '../auth/storage';
+import { safeGet, safeSet, storageKey } from '../auth/storage';
 
 /** 'reveal' is «Не знаю»: not a mistake, the answer is simply shown */
 export type SoundKind = 'success' | 'warning' | 'error' | 'reveal';
 
-const SOUND_KEY = 'words.sound';
+const SOUND_KEY = storageKey('words.sound');
 /** peak loudness of one note: soft enough to sit under speech or music */
 const PEAK = 0.07;
 

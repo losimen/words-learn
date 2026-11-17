@@ -176,7 +176,8 @@ export function checkAnswer(input: CheckInput): CheckResult {
         bestIndex = i;
       }
     }
-    const form = matchVerbForm(a, input.accepted[i]!);
+    // The conjugation tables are German and Ukrainian: an English answer is never a «verb form» of its entry.
+    const form = input.lang === 'en' ? NO_MATCH : matchVerbForm(a, input.accepted[i]!);
     if (RANK[form.level] > RANK[best.level]) {
       best = form;
       bestIndex = i;

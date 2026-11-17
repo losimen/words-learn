@@ -58,7 +58,7 @@ export function createUserStore(deps: ServiceDeps, queries: SharedQueries): User
     firstName: profile.firstName,
     username: profile.username ?? null,
     languageCode: profile.languageCode ?? null,
-    foreignLang: DEFAULT_FOREIGN_LANG,
+    foreignLang: config.foreignLang ?? DEFAULT_FOREIGN_LANG,
     nativeLang: DEFAULT_NATIVE_LANG,
     timezone: validZone(timezone) ?? config.defaultTimezone,
     now,

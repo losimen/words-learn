@@ -2,14 +2,23 @@
 // getters included — is wrapped: Safari private mode and a Mini App inside Telegram Web's cross-site iframe throw a
 // SecurityError right there. A failure degrades to "nothing stored" (the session then lives in memory), never to a
 // blank screen.
+import { TENANT, type Tenant } from '../lib/tenant';
 import type { StoredSession } from './bootstrap';
 
 export type StorageKind = 'local' | 'session';
 
+/**
+ * The key of a stored value. Both tenants live on one origin, so the English keys carry a suffix: a session of one
+ * tenant is never read as a session of the other.
+ */
+export function storageKey(name: string, tenant: Tenant = TENANT): string {
+  return tenant === 'en' ? `${name}.en` : name;
+}
+
 /** The session token: `localStorage` for a browser session, `sessionStorage` for a Mini App session. */
-export const SESSION_KEY = 'words.session';
+export const SESSION_KEY = storageKey('words.session');
 /** `sessionStorage` flag "this webview was launched by Telegram" — survives a reload that lost the URL fragment. */
-export const TELEGRAM_FLAG_KEY = 'words.tg';
+export const TELEGRAM_FLAG_KEY = storageKey('words.tg');
 
 function area(kind: StorageKind): Storage | null {
   try {

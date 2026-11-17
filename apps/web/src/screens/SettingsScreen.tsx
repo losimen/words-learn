@@ -1,5 +1,5 @@
 // Settings (`/settings`): the training mode, how the product works, the way to the bot, the account.
-import { DEFAULT_FOREIGN_LANG, DEFAULT_NATIVE_LANG, HELP_SECTIONS, MODE_ORDER, modeHint, modeLabel, type Mode } from '@words/core';
+import { DEFAULT_FOREIGN_LANG, DEFAULT_NATIVE_LANG, MODE_ORDER, helpSections, modeHint, modeLabel, type Mode } from '@words/core';
 import { useId, useState } from 'react';
 import { reportMutationError, useConfigQuery, useMeQuery, useSetMode } from '../api/queries';
 import { useAuth } from '../auth/AuthProvider';
@@ -110,7 +110,7 @@ export function SettingsScreen() {
           {S.settings.helpTitle}
         </h2>
         <div className={styles.rows}>
-          {HELP_SECTIONS.map((section) => (
+          {helpSections(foreignLang).map((section) => (
             <details key={section.title} className={styles.help}>
               <summary className={styles.summary}>
                 {section.title}
@@ -122,7 +122,8 @@ export function SettingsScreen() {
             </details>
           ))}
         </div>
-        <p className={styles.note}>{S.settings.helpKeysTip}</p>
+        {/* the helper keys are German only (see UmlautKeys) */}
+        {foreignLang === 'de' && <p className={styles.note}>{S.settings.helpKeysTip}</p>}
       </section>
 
       {botUsername !== null && <BotSection username={botUsername} />}

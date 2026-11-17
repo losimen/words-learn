@@ -1,6 +1,6 @@
 // The Fastify application: request log, response headers, error handling and route registration (7.1).
 // An adapter and nothing more: every route parses its input, calls the service named in 7.3 and returns the result.
-import { STATUS_CODES, type Server } from 'node:http';
+import { createServer, STATUS_CODES, type IncomingMessage, type Server, type ServerResponse } from 'node:http';
 import type { Socket } from 'node:net';
 import type { ErrorCode, ErrorResponse } from '@words/core';
 import Fastify, {
@@ -11,7 +11,7 @@ import Fastify, {
   type FastifyReply,
   type FastifyRequest,
 } from 'fastify';
-import type { HttpDeps } from '../contracts';
+import type { HttpDeps, HttpMount } from '../contracts';
 import { HTTP_STATUS, isAppError } from '../errors';
 import { createGuards } from './auth';
 import { createRateLimiter } from './rate-limit';
@@ -56,6 +56,8 @@ export async function buildApp(deps: HttpDeps): Promise<FastifyInstance> {
     clientErrorHandler(error, socket) {
       answerClientError(deps.logger, error, socket);
     },
+    // Other tenants share this server: their requests are handed to their own app before this one routes anything.
+    ...(deps.mounts !== undefined && deps.mounts.length > 0 ? { serverFactory: mountedServerFactory(deps.mounts) } : {}),
   };
   const app: FastifyInstance = Fastify(options);
 
@@ -88,7 +90,8 @@ export async function buildApp(deps: HttpDeps): Promise<FastifyInstance> {
   registerSettingsRoutes(app, services, guards);
   registerCardRoutes(app, services, guards);
   registerTrainingRoutes(app, services, guards);
-  registerGrammarRoutes(app, services, guards);
+  // The grammar modules exist only in the German tenant: elsewhere their routes do not exist.
+  if (config.grammar) registerGrammarRoutes(app, services, guards);
   registerStatsRoutes(app, services, guards);
 
   const spaFallback = await registerStatic(app, deps.webDist);
@@ -100,6 +103,56 @@ export async function buildApp(deps: HttpDeps): Promise<FastifyInstance> {
   });
 
   return app;
+}
+
+/** Where a request of a mounted tenant goes: its path without the prefix, or a redirect of the bare `/web<prefix>`. */
+export type MountTarget = { kind: 'route'; url: string } | { kind: 'redirect'; location: string };
+
+/**
+ * `/api/en/me` -> `/api/me` and `/web/en/login` -> `/web/login` for the prefix '/en'; `/web/en` (no slash) redirects
+ * to `/web/en/` with its query, as `/web` does to `/web/`. Anything else (`/api/english`, `/web/`) is not the tenant's: null.
+ */
+export function mountTarget(url: string, prefix: string): MountTarget | null {
+  for (const base of ['/api', '/web']) {
+    const own = `${base}${prefix}`;
+    if (!url.startsWith(own)) continue;
+    const rest = url.slice(own.length);
+    if (rest === '' || rest.startsWith('?')) {
+      return base === '/web' ? { kind: 'redirect', location: `${own}/${rest}` } : { kind: 'route', url: `${base}${rest}` };
+    }
+    if (rest.startsWith('/')) return { kind: 'route', url: `${base}${rest}` };
+  }
+  return null;
+}
+
+/**
+ * The HTTP server of the main app, which first offers each request to the mounted tenants. It is created the way
+ * Fastify creates its own (the same timeouts), so that a tenant changes nothing for the requests of the main app.
+ */
+function mountedServerFactory(mounts: readonly HttpMount[]): NonNullable<FastifyHttpOptions<Server>['serverFactory']> {
+  return (handler, opts) => {
+    const server = createServer((req: IncomingMessage, res: ServerResponse) => {
+      const url = req.url ?? '/';
+      for (const mount of mounts) {
+        const target = mountTarget(url, mount.prefix);
+        if (target === null) continue;
+        if (target.kind === 'redirect') {
+          res.writeHead(302, { ...SECURITY_HEADERS, Location: target.location, 'Cache-Control': 'no-cache' }).end();
+          return;
+        }
+        req.url = target.url;
+        mount.app.routing(req, res);
+        return;
+      }
+      handler(req, res);
+    });
+    // Fastify fills these with its defaults before it calls the factory.
+    const timeouts = opts as { keepAliveTimeout?: number; requestTimeout?: number; connectionTimeout?: number };
+    if (typeof timeouts.keepAliveTimeout === 'number') server.keepAliveTimeout = timeouts.keepAliveTimeout;
+    if (typeof timeouts.requestTimeout === 'number') server.requestTimeout = timeouts.requestTimeout;
+    if (typeof timeouts.connectionTimeout === 'number') server.setTimeout(timeouts.connectionTimeout);
+    return server;
+  };
 }
 
 /**
